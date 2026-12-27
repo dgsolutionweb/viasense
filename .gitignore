@@ -1,0 +1,19 @@
+**/bin
+**/build
+**/gen
+**/doc
+**/javadoc
+**/.idea
+**/.gradle
+**/.vscode
+**/*.iml
+*~
+local.properties
+# builds, signing keys and crash logs never go to the repository
+*.apk
+*.aab
+*.jks
+*.keystore
+hs_err_pid*.log
+replay_pid*.log
+.kotlin

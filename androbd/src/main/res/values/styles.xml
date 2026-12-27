@@ -1,0 +1,14 @@
+<resources>
+    <!-- Application theme. -->
+    <style name="AppTheme" parent="Theme.Material3.DayNight" >
+        <item name="android:activatedBackgroundIndicator">@drawable/activated_background</item>
+        <item name="android:fitsSystemWindows">true</item>
+    </style>
+
+    <!-- Fullscreen OLED cockpit theme -->
+    <style name="CockpitTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">#0B0F14</item>
+        <item name="android:statusBarColor">#0B0F14</item>
+        <item name="android:navigationBarColor">#090D12</item>
+    </style>
+</resources>
