@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scanner OBD: o painel do carro no seu celular</title>
+<meta name="description" content="Scanner OBD2 e central multimídia para Android, em português, sem anúncios e de código aberto.">
+<meta name="theme-color" content="#0e0f10">
+<meta property="og:title" content="Scanner OBD">
+<meta property="og:description" content="Scanner OBD2 e central multimídia para Android, de código aberto.">
+<meta property="og:image" content="https://scanner.dgsolutionweb.com/screenshots/inicio.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://scanner.dgsolutionweb.com/">
+<link rel="canonical" href="https://scanner.dgsolutionweb.com/">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#0e0f10; --surface:#17181a; --raised:#212225; --line:#2e3033;
+  --text:#f4f4f5; --muted:#a1a1a8; --route:#2f6fed; --warn:#f59e0b;
+  --ease-out:cubic-bezier(0.23,1,0.32,1); --ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,sans-serif;
+  --pad:clamp(20px,5vw,64px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:400 1.125rem/1.6 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.wrap{width:min(100%,1200px);margin-inline:auto;padding-inline:var(--pad)}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.02;letter-spacing:-.005em;text-wrap:balance}
+h1{font-size:clamp(2.75rem,7vw,5.25rem)}
+h2{font-size:clamp(2.1rem,4.6vw,3.5rem)}
+h3{font-size:1.45rem;font-weight:600;line-height:1.2}
+p{max-width:62ch;text-wrap:pretty}
+.muted{color:var(--muted)}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px}
+.brand{display:flex;align-items:center;gap:12px;font:700 1.35rem var(--display);text-decoration:none}
+.brand img{width:40px;height:40px;border-radius:10px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 1rem var(--body);text-decoration:none;cursor:pointer;transition:transform 140ms var(--ease-out),background-color 160ms ease}
+.btn.main{background:var(--text);border-color:var(--text);color:#111213}
+.btn:active,.tab:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{background:var(--raised)}
+  .btn.main:hover{background:#d9d9dd}
+  .tab:hover{color:var(--text)}
+  .foot a:hover,.inline:hover{color:var(--route)}
+}
+
+/* abertura */
+.hero{padding-top:clamp(24px,4vw,48px)}
+.hero h1{max-width:17ch}
+.hero-row{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:space-between;margin-top:20px}
+.hero p{max-width:46ch;font-size:1.25rem}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.status{display:flex;gap:10px;align-items:baseline;margin-top:16px;font-size:1rem;color:var(--muted)}
+.status::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--warn)}
+
+.stage{position:relative;margin-top:clamp(28px,3.5vw,40px)}
+.frame{position:relative}
+.road{position:absolute;left:50%;top:-6%;width:100vw;height:112%;transform:translateX(-50%);pointer-events:none}
+.road svg{display:block;width:100%;height:100%}
+.road path{fill:none;stroke:var(--route);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.puck{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;opacity:0;will-change:transform}
+.puck svg{width:100%;height:100%}
+.phone{position:relative;border:1px solid var(--line);background:#000;border-radius:clamp(18px,3.4vw,44px);padding:clamp(6px,1vw,14px)}
+.screen{position:relative;overflow:hidden;aspect-ratio:2272/1080;border-radius:clamp(12px,2.6vw,32px);background:var(--surface)}
+/* os prints têm 128px de margem da câmera à esquerda, cortados aqui */
+.screen img{position:absolute;top:0;right:0;width:105.634%;max-width:none;height:100%}
+/* a tela nova aparece por cima; a antiga só some depois, sem escurecer no meio */
+#screen img{opacity:0;transition:opacity 0s 220ms}
+#screen img.on{opacity:1;z-index:1;transition:opacity 220ms ease}
+#screen.instant img,#screen.instant img.on{transition:none}
+.dock,.dock-on{display:flex;justify-content:center;gap:6px}
+.dock{position:relative;width:fit-content;max-width:100%;margin:18px auto 0}
+/* cópia da barra em branco, recortada na aba ativa: a cor troca junto com o movimento */
+.js .dock>.tab[aria-selected="true"]{background:var(--bg);border-color:transparent}
+.dock-on{position:absolute;inset:0;background:var(--text);pointer-events:none;transition:clip-path 260ms var(--ease-in-out)}
+.dock-on .tab{background:none;border-color:transparent;color:#111213}
+.dock-on.instant{transition:none}
+.tab{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid transparent;background:var(--bg);color:var(--muted);font:600 1rem var(--body);cursor:pointer;transition:transform 140ms var(--ease-out),color 160ms ease,background-color 160ms ease}
+.tab[aria-selected="true"]{background:var(--raised);border-color:var(--text);color:var(--text)}
+.note{margin:12px auto 0;text-align:center;font-size:.95rem;color:var(--muted);position:relative}
+
+section{padding-top:clamp(96px,13vw,176px)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,80px);align-items:start;margin-top:48px}
+.features{list-style:none}
+.features li{position:relative;padding:20px 0}
+.features li::before,.features li:last-child::after,.media div::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line);transform-origin:0 50%}
+.features li:last-child::after{top:auto;bottom:0}
+.features p{font-size:1.0625rem;color:var(--muted);margin-top:4px}
+figcaption{margin-top:12px;font-size:.95rem;color:var(--muted)}
+.intro{margin-top:18px;color:var(--muted);font-size:1.25rem}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px}
+.gauge{flex:none;width:clamp(180px,20vw,248px)}
+.gauge svg{display:block;width:100%}
+.gauge text{fill:var(--text);font:700 44px var(--display);text-anchor:middle;font-variant-numeric:tabular-nums}
+.gauge .unit{fill:var(--muted);font:500 15px var(--body)}
+.gauge .off{fill:#2a2b2f}.gauge .off.w{fill:#5a3f12}.gauge .off.r{fill:#5c2426}.gauge .on{fill:var(--text)}
+.gauge .on.w{fill:var(--warn)}.gauge .on.r{fill:#ef4444}
+.trace .base{filter:grayscale(1)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:48px}
+.pair h3{margin-top:20px}
+.pair p{color:var(--muted);font-size:1.0625rem;margin-top:6px}
+
+.media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;margin-top:48px}
+.media div{position:relative;padding-top:20px}
+.media div::before{height:2px;background:var(--text)}
+.media p{color:var(--muted);margin-top:8px;font-size:1.0625rem}
+
+table{width:100%;border-collapse:collapse;margin-top:40px;font-size:1.0625rem}
+th,td{text-align:left;vertical-align:top;padding:16px 16px 16px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+thead th{color:var(--muted);font-weight:500}
+td{color:var(--muted)}
+
+.code{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-top:40px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;max-width:100%;font:500 .95rem/1.9 ui-monospace,Consolas,monospace}
+.limits{margin:28px 0 0 1.1em;color:var(--muted);max-width:68ch}
+.limits li{margin-top:8px}
+.inline{text-underline-offset:3px}
+
+footer{margin-top:clamp(96px,13vw,176px);border-top:1px solid var(--line);padding-block:40px 56px;font-size:1rem;color:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;gap:12px 28px;margin-bottom:20px;color:var(--text)}
+.foot a{text-decoration:none}
+footer p{margin-top:8px;max-width:80ch}
+
+@media (max-width:860px){
+  .dock,.dock-on{gap:2px}
+  .head{flex-direction:column;align-items:flex-start}
+  .puck{width:28px;height:28px;margin:-14px 0 0 -14px}
+  .tab{padding:0 8px;font-size:clamp(.8rem,3.6vw,1rem)}
+  .split,.pair,.media{grid-template-columns:minmax(0,1fr)}
+  .media{gap:32px}
+  .road path{stroke-width:6}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tr{display:block;border-bottom:1px solid var(--line);padding-block:14px}
+  th,td{display:block;border:0;padding:2px 0}
+}
+
+/* abertura: palavras, apoio, tela e, por fim, a rota */
+@keyframes rise{from{opacity:0;transform:translateY(var(--y,10px))}}
+@keyframes word{from{transform:translateY(105%)}}
+@keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fade{from{opacity:0}}
+h1 span{display:inline-block;overflow:clip;padding-bottom:.14em;margin-bottom:-.14em}
+h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-out) var(--d,0ms) both}
+.hero-row,.status{animation:rise 500ms var(--ease-out) 260ms both}
+.frame{--y:28px;animation:rise 800ms var(--ease-out) 340ms both}
+.road{animation:draw 1100ms var(--ease-in-out) 700ms both}
+
+/* a tela começa inclinada e assenta conforme a página rola */
+@keyframes settle{from{transform:perspective(1400px) rotateX(var(--tilt,14deg)) scale(.97)}to{transform:perspective(1400px) rotateX(0deg) scale(1)}}
+/* a viagem pela página */
+@keyframes trip{from{transform:scaleX(0)}}
+.trip{display:none}
+@supports (animation-timeline:scroll()){
+  .frame .phone{transform-origin:50% 0;animation:settle linear both;animation-timeline:scroll(root);animation-range:0 380px}
+  .trip{display:block;position:fixed;z-index:5;inset:0 0 auto;height:3px;background:var(--route);transform-origin:0 50%;animation:trip linear both;animation-timeline:scroll(root)}
+}
+@media (max-width:860px){.frame{--tilt:9deg}}
+
+/* ao entrar na tela, uma vez só */
+.js .trace .color{clip-path:inset(0 0 100% 0);transition:clip-path 1500ms var(--ease-in-out)}
+.js .trace.left .color{clip-path:inset(0 0 0 100%)}
+.js .trace.go .color{clip-path:inset(0 0 0 0)}
+.js .lines :is(li,div)::before,.js .lines li:last-child::after{transform:scaleX(0);transition:transform 700ms var(--ease-out) var(--d,0ms)}
+.js .lines.go :is(li,div)::before,.js .lines.go li:last-child::after{transform:none}
+.lines>:nth-child(2){--d:80ms}.lines>:nth-child(3){--d:140ms}.lines>:nth-child(4){--d:180ms}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  h1 b,.hero-row,.status,.frame,.road{animation:fade 300ms ease both}
+  .frame .phone{animation:none}
+  .trip,.puck{display:none}
+  .dock-on,.js .lines :is(li,div)::before,.js .lines li:last-child::after{transition:none}
+  .js .lines :is(li,div)::before,.js .lines li:last-child::after{transform:none}
+  .js .trace .color,.js .trace.left .color{clip-path:none;opacity:0;transition:opacity 400ms ease}
+  .js .trace.go .color{opacity:1}
+  .btn:active,.tab:active{transform:none}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="trip" aria-hidden="true"></div>
+
+<header class="wrap">
+  <a class="brand" href="#topo"><img src="icon.png" alt="">Scanner OBD</a>
+  <a class="btn" href="https://github.com/dgsolutionweb/scanner-obd">GitHub</a>
+</header>
+
+<main id="topo">
+  <div class="hero wrap">
+    <h1><span><b style="--d:0ms">O</b></span> <span><b style="--d:60ms">painel</b></span> <span><b style="--d:110ms">do</b></span> <span><b style="--d:150ms">carro</b></span> <span><b style="--d:185ms">no</b></span> <span><b style="--d:215ms">seu</b></span> <span><b style="--d:240ms">celular</b></span></h1>
+    <div class="hero-row">
+      <p>Scanner OBD2 e central multimídia para Android. Em português, sem anúncios e de código aberto.</p>
+      <div class="actions">
+        <a class="btn main" href="https://github.com/dgsolutionweb/scanner-obd">Ver no GitHub</a>
+        <a class="btn" href="#compilar">Como compilar</a>
+      </div>
+    </div>
+    <p class="status">Em desenvolvimento. A leitura com adaptador dentro de um carro ainda não foi validada.</p>
+
+    <div class="stage">
+      <div class="frame">
+      <div class="road" aria-hidden="true">
+        <svg viewBox="0 0 1000 600" preserveAspectRatio="none"><path d="M-20 500 H60 L150 410 V190 L250 90 H760 L850 140 H1020"/></svg>
+        <div class="puck"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#fff"/><path style="fill:#2f6fed;stroke:none" d="M30 20 12 28l4-8-4-8z"/></svg></div>
+      </div>
+      <div class="phone">
+        <div class="screen" id="screen" role="tabpanel" aria-labelledby="t0">
+          <img class="on" src="screenshots/inicio.png" width="2400" height="1080" alt="Tela inicial com mapa, velocidade, música e clima">
+          <img src="screenshots/painel.png" width="2400" height="1080" alt="Painel com velocímetro, conta-giros, temperatura e bateria">
+          <img src="screenshots/diagnostico.png" width="2400" height="1080" alt="Diagnóstico com um código de falha explicado e monitores de prontidão">
+          <img src="screenshots/viagem.png" width="2400" height="1080" alt="Estatísticas da viagem com distância, consumo e gráfico">
+        </div>
+      </div>
+      </div>
+      <div class="dock" role="tablist" aria-label="Telas do app">
+        <button class="tab" id="t0" role="tab" aria-selected="true" aria-controls="screen">Início</button>
+        <button class="tab" id="t1" role="tab" aria-selected="false" aria-controls="screen" tabindex="-1">Painel</button>
+        <button class="tab" id="t2" role="tab" aria-selected="false" aria-controls="screen" tabindex="-1">Diagnóstico</button>
+        <button class="tab" id="t3" role="tab" aria-selected="false" aria-controls="screen" tabindex="-1">Viagem</button>
+      </div>
+      <p class="note">Telas no modo de demonstração, com dados do carro simulados.</p>
+    </div>
+  </div>
+
+  <section class="wrap">
+    <div class="head">
+      <div>
+        <h2>O que o carro está dizendo</h2>
+        <p class="intro">Com um adaptador ELM327 por Bluetooth, o app lê o motor e explica as falhas em português.</p>
+      </div>
+      <div class="gauge" id="gauge" role="img" aria-label="Exemplo de conta-giros marcando 2.603 RPM"></div>
+    </div>
+    <div class="split">
+      <ul class="features lines">
+        <li><h3>Painel que você monta</h3><p>Velocidade, rotação, temperatura, bateria, carga e acelerador. Você escolhe o que cada caixa mostra.</p></li>
+        <li><h3>Códigos de falha explicados</h3><p>Leitura e limpeza, com o provável motivo, o <i>freeze frame</i> e os monitores de prontidão.</p></li>
+        <li><h3>Alertas e viagens</h3><p>Limites de temperatura e bateria, consumo, autonomia, teste de desempenho e exportação em CSV e PDF.</p></li>
+        <li><h3>Modo HUD</h3><p>Espelha os números para refletir no para-brisa.</p></li>
+      </ul>
+      <figure>
+        <div class="phone"><div class="screen"><img src="screenshots/diagnostico.png" width="2400" height="1080" loading="lazy" alt="Código P0171, mistura pobre, com explicação"></div></div>
+        <figcaption>Exemplo do modo de demonstração: código P0171 com explicação.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Para onde vamos?</h2>
+    <p class="intro">Busque o destino, compare as rotas e siga a navegação com voz, sem sair do painel. Funciona mesmo sem adaptador.</p>
+    <div class="pair">
+      <div>
+        <div class="phone trace"><div class="screen"><img class="base" src="screenshots/rotas.png" width="2400" height="1080" loading="lazy" alt="Duas rotas até Santos, a escolhida em azul"><img class="color" src="screenshots/rotas.png" width="2400" height="1080" loading="lazy" alt=""></div></div>
+        <h3>Escolha o caminho</h3>
+        <p>Rotas alternativas, paradas, Casa e Trabalho. Se preferir, abra o destino no Waze ou no Google Maps.</p>
+      </div>
+      <div>
+        <div class="phone trace left"><div class="screen"><img class="base" src="screenshots/navegacao.png" width="2400" height="1080" loading="lazy" alt="Navegação curva a curva com os dados do motor no topo"><img class="color" src="screenshots/navegacao.png" width="2400" height="1080" loading="lazy" alt=""></div></div>
+        <h3>Curva a curva</h3>
+        <p>Recalcula quando você sai do caminho e mantém os dados do motor à vista.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>E o resto da viagem</h2>
+    <div class="media lines">
+      <div><h3>Música e vídeo</h3><p>Arquivos do celular, YouTube, YT Music e Spotify dentro do app.</p></div>
+      <div><h3>Telefone e voz</h3><p>Ligações e comandos falados, com botões grandes.</p></div>
+      <div><h3>Clima e apps</h3><p>Previsão do lugar onde você está e uma gaveta com os seus aplicativos.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Sem anúncios, sem coleta de estatísticas</h2>
+    <p class="intro">Algumas funções precisam de serviços externos. Isto é o que cada uma envia.</p>
+    <table>
+      <thead><tr><th scope="col">Função</th><th scope="col">Serviço</th><th scope="col">O que é enviado</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Mapa</th><td>OpenFreeMap</td><td>A área do mapa exibida</td></tr>
+        <tr><th scope="row">Busca de lugares</th><td>Photon e o geocoder do Android</td><td>O texto digitado e a localização aproximada</td></tr>
+        <tr><th scope="row">Rotas</th><td>OSRM, servidor de demonstração</td><td>Origem, paradas e destino</td></tr>
+        <tr><th scope="row">Clima</th><td>Open-Meteo</td><td>A localização</td></tr>
+        <tr><th scope="row">Comandos de voz</th><td>Reconhecimento de voz do Android</td><td>O áudio, conforme o serviço do aparelho</td></tr>
+        <tr><th scope="row">YouTube e Spotify</th><td>Os próprios sites</td><td>O que o site normalmente recebe</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="wrap" id="compilar">
+    <h2>Código aberto</h2>
+    <p class="intro">Ainda não há APK para baixar. Com JDK 21 e Android SDK, você compila o seu.</p>
+    <div class="code">
+      <pre id="cmd">git clone --recurse-submodules https://github.com/dgsolutionweb/scanner-obd.git
+cd scanner-obd
+./gradlew :androbd:assembleDebug</pre>
+      <button class="btn" id="copy" type="button">Copiar comandos</button>
+    </div>
+    <ul class="limits">
+      <li>Sem trânsito, radares ou limites de velocidade.</li>
+      <li>As rotas vêm do OpenStreetMap, que pode errar a mão de uma rua. Respeite sempre a sinalização.</li>
+      <li>Configure com o carro parado. Não manuseie o celular dirigindo.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  <nav class="foot" aria-label="Projeto">
+    <a href="https://github.com/dgsolutionweb/scanner-obd">Repositório</a>
+    <a href="https://github.com/dgsolutionweb/scanner-obd/issues">Relatar um problema</a>
+    <a href="https://github.com/dgsolutionweb/scanner-obd/blob/main/LICENSE">Licença GPL-3.0</a>
+  </nav>
+  <p>Versão modificada do <a class="inline" href="https://github.com/fr3ts0n/AndrOBD">AndrOBD</a>, de fr3ts0n e colaboradores. Dados de mapa © colaboradores do <a class="inline" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Clima por Open-Meteo (CC BY 4.0).</p>
+  <p>YouTube, Spotify, Waze e Google Maps são marcas de seus donos, sem vínculo com este projeto.</p>
+</footer>
+
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const easeOut = 'cubic-bezier(0.23,1,0.32,1)';
+  const dock = document.querySelector('.dock');
+  const tabs = [...dock.querySelectorAll('.tab')];
+
+  const pill = document.createElement('div');
+  pill.className = 'dock-on';
+  pill.setAttribute('aria-hidden', 'true');
+  pill.append(...tabs.map(t => Object.assign(document.createElement('span'), { className: 'tab', textContent: t.textContent })));
+  dock.append(pill);
+  let current = 0;
+  const placePill = instant => {
+    const t = tabs[current];
+    pill.classList.toggle('instant', instant);
+    pill.style.clipPath = `inset(0 ${dock.clientWidth - t.offsetLeft - t.offsetWidth}px 0 ${t.offsetLeft}px round 12px)`;
+  };
+  new ResizeObserver(() => placePill(true)).observe(dock);
+
+  const screen = document.getElementById('screen');
+  const shots = [...screen.querySelectorAll('img')];
+  const show = (i, instant) => {
+    const side = Math.sign(i - current);
+    current = i;
+    placePill(instant);
+    // a tela nova vem do lado da aba tocada
+    if (!instant && side && !calm.matches)
+      shots[i].animate([{ transform: `translateX(${side * 3}%)` }, { transform: 'none' }], { duration: 280, easing: easeOut });
+    screen.classList.toggle('instant', instant);
+    screen.setAttribute('aria-labelledby', tabs[i].id);
+    tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1; });
+    shots.forEach((s, n) => { s.classList.toggle('on', n === i); s.setAttribute('aria-hidden', n !== i); });
+  };
+  show(0, true);
+  // clique por teclado tem detail 0: troca sem animação
+  tabs.forEach((t, i) => t.addEventListener('click', e => show(i, e.detail === 0)));
+  dock.addEventListener('keydown', e => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const i = (tabs.indexOf(document.activeElement) + step + tabs.length) % tabs.length;
+    tabs[i].focus(); show(i, true);
+  });
+
+  // anima quando boa parte do elemento está visível, uma única vez
+  const once = (el, run, threshold = .5) => new IntersectionObserver((es, io) => {
+    if (es.some(e => e.isIntersecting)) { io.disconnect(); run(); }
+  }, { threshold }).observe(el);
+
+  document.querySelectorAll('.lines').forEach(el => once(el, () => el.classList.add('go'), .25));
+  document.querySelectorAll('.trace').forEach(el => once(el, async () => {
+    const ready = Promise.allSettled([...el.querySelectorAll('img')].map(i => i.decode()));
+    await Promise.race([ready, new Promise(r => setTimeout(r, 1500))]);
+    el.classList.add('go');
+  }, .6));
+
+  // conta-giros: ao ligar, varre a escala e volta ao valor, como no carro
+  const SEG = 28, REST = 12, RPM = 2603;
+  const gauge = document.getElementById('gauge');
+  const seg = (i, cls) => {
+    const at = (r, g) => { const a = (135 + (i + g) * 270 / SEG) * Math.PI / 180; return `${(120 + r * Math.cos(a)).toFixed(1)} ${(120 + r * Math.sin(a)).toFixed(1)}`; };
+    return `<path class="${cls}" d="M${at(114, .1)}L${at(114, .9)}L${at(97, .9)}L${at(97, .1)}Z"/>`;
+  };
+  const zone = i => i >= 22 ? ' r' : i >= 19 ? ' w' : '';
+  gauge.innerHTML = '<svg viewBox="0 0 240 212" aria-hidden="true">' +
+    Array.from({ length: SEG }, (_, i) => seg(i, 'off' + zone(i)) + seg(i, 'on' + zone(i))).join('') +
+    '<text x="120" y="130"></text><text class="unit" x="120" y="156">RPM</text></svg>';
+  const lit = [...gauge.querySelectorAll('.on')], num = gauge.querySelector('text');
+  const setLevel = l => {
+    lit.forEach((p, i) => p.style.opacity = Math.min(1, Math.max(0, l - i)));
+    num.textContent = Math.round(l * RPM / REST).toLocaleString('pt-BR');
+  };
+  const inOut = x => x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2;
+  setLevel(calm.matches ? REST : 0);
+  if (!calm.matches) once(gauge, () => {
+    const t0 = performance.now(), UP = 750, DOWN = 850;
+    requestAnimationFrame(function tick(now) {
+      const t = Math.max(0, now - t0);
+      setLevel(t < UP ? SEG * inOut(t / UP) : SEG - (SEG - REST) * inOut(Math.min(1, (t - UP) / DOWN)));
+      if (t < UP + DOWN) requestAnimationFrame(tick);
+    });
+  }, .8);
+
+  // a seta percorre a rota; para quando a abertura sai da tela
+  const road = document.querySelector('.road'), line = road.querySelector('path'), puck = road.querySelector('.puck');
+  let drive, seen = true, born = performance.now();
+  const plan = () => {
+    const at = drive?.currentTime ?? null;
+    drive?.cancel(); drive = null;
+    if (calm.matches) return;
+    const w = road.clientWidth / 1000, h = road.clientHeight / 600, len = line.getTotalLength(), N = 240;
+    const pts = Array.from({ length: N + 1 }, (_, i) => { const p = line.getPointAtLength(len * i / N); return [p.x * w, p.y * h]; });
+    const dist = [0];
+    for (let i = 1; i <= N; i++) dist.push(dist[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const frames = pts.map(([x, y], i) => {
+      const a = pts[Math.max(0, i - 3)], b = pts[Math.min(N, i + 3)];
+      const deg = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+      return { transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${deg.toFixed(1)}deg)`, opacity: 1, offset: dist[i] / dist[N] };
+    });
+    drive = puck.animate(frames, { duration: Math.max(7000, dist[N] * 6), iterations: Infinity, delay: Math.max(0, 1700 - (performance.now() - born)) });
+    if (at !== null) drive.currentTime = at;
+    if (!seen) drive.pause();
+  };
+  new ResizeObserver(plan).observe(road);
+  calm.addEventListener('change', plan);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (drive) seen ? drive.play() : drive.pause(); }).observe(road);
+
+  const copy = document.getElementById('copy');
+  let timer;
+  copy.addEventListener('click', async () => {
+    clearTimeout(timer);
+    try {
+      await navigator.clipboard.writeText(document.getElementById('cmd').textContent);
+      copy.textContent = 'Comandos copiados';
+    } catch {
+      copy.textContent = 'Selecione e copie o texto';
+    }
+    timer = setTimeout(() => copy.textContent = 'Copiar comandos', 2000);
+  });
+})();
+</script>
+</body>
+</html>
