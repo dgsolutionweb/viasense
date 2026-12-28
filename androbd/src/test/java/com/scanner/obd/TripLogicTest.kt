@@ -4,6 +4,7 @@ import com.scanner.obd.ui.RouteProgress
 import com.scanner.obd.ui.RouteStep
 import com.scanner.obd.ui.instruction
 import com.scanner.obd.ui.nextStep
+import com.scanner.obd.ui.routeKindLabel
 import com.scanner.obd.ui.routeSummary
 import com.scanner.obd.ui.routeUrl
 import org.junit.Assert.assertEquals
@@ -56,5 +57,15 @@ class TripLogicTest {
         assertEquals(1, nextStep(steps, 278.0))
         assertEquals(2, nextStep(steps, 510.0))
         assertNull(nextStep(steps, 1200.0))
+    }
+
+    @Test fun tiedDurationRoutesHighlightTheShorterOneInsteadOfFastest() {
+        val routes = listOf(4_675.0 to 81_300.0, 4_695.0 to 74_700.0)
+        assertEquals("Alternativa", routeKindLabel(4_675.0, 81_300.0, routes))
+        assertEquals("Mais curta", routeKindLabel(4_695.0, 74_700.0, routes))
+
+        val distinct = listOf(4_200.0 to 81_300.0, 4_680.0 to 74_700.0)
+        assertEquals("Mais rápida", routeKindLabel(4_200.0, 81_300.0, distinct))
+        assertEquals("Alternativa", routeKindLabel(4_680.0, 74_700.0, distinct))
     }
 }

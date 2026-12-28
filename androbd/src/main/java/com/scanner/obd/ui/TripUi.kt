@@ -298,7 +298,7 @@ fun TripPreview(trip: TripController, onWaze: () -> Unit, onMaps: () -> Unit, mo
                 Text(it, color = c.amber, fontSize = 13.sp)
                 TextAction("Tentar de novo") { trip.retry() }
             }
-            val fastest = trip.routes.minOfOrNull { it.seconds }
+            val allRoutes = trip.routes.map { it.seconds to it.metres }
             trip.routes.forEachIndexed { index, route ->
                 val active = index == trip.selected
                 Column(
@@ -315,10 +315,10 @@ fun TripPreview(trip: TripController, onWaze: () -> Unit, onMaps: () -> Unit, mo
                         fontWeight = FontWeight.Bold,
                         style = tabular,
                     )
-                    val kind = if (route.seconds == fastest) "Mais rápida" else "Alternativa"
+                    val kind = routeKindLabel(route.seconds, route.metres, allRoutes, "Alternativa")
                     Text(
                         "$kind · chegada ${arrival(route.seconds)}" + if (route.via.isBlank()) "" else "\nvia ${route.via}",
-                        color = if (route.seconds == fastest) c.textPrimary else c.textSecondary,
+                        color = if (kind != "Alternativa") c.textPrimary else c.textSecondary,
                         fontSize = 11.sp,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,

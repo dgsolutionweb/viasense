@@ -561,7 +561,7 @@ class CockpitActivity : ComponentActivity() {
                         onDismissRequest = { freezeFrameDtc = null },
                         containerColor = c.surface,
                         title = {
-                            Text("Freeze Frame · ${dtc.code}", color = c.textPrimary, fontWeight = FontWeight.Bold)
+                            Text("Dados do momento · ${dtc.code}", color = c.textPrimary, fontWeight = FontWeight.Bold)
                         },
                         text = {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

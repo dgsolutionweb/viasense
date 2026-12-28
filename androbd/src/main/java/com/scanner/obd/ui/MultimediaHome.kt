@@ -224,7 +224,7 @@ private fun NowPlayingWidget(state: CockpitUiState, hub: PlayerHub, web: WebTabs
                 Column(Modifier.weight(1f)) {
                     Text(playing.title, color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        if (needsAccess) "Toque aqui para mostrar o que está tocando" else playing.subtitle,
+                        if (needsAccess) "Toque para mostrar o player" else playing.subtitle,
                         color = if (needsAccess) c.accent else c.textSecondary,
                         fontSize = 11.sp,
                         maxLines = 1,

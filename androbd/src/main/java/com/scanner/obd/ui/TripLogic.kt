@@ -32,6 +32,24 @@ fun durationLabel(seconds: Double): String {
 
 fun routeSummary(metres: Double, seconds: Double) = "${distanceLabel(metres)} · ${durationLabel(seconds)}"
 
+/** Distinguishes the fastest route only when its displayed duration is strictly shorter; breaks ties by distance. */
+fun routeKindLabel(
+    seconds: Double,
+    metres: Double,
+    allRoutes: List<Pair<Double, Double>>,
+    fallback: String = "Alternativa",
+): String {
+    if (allRoutes.isEmpty()) return fallback
+    val bestMinutes = allRoutes.minOf { (it.first / 60).roundToInt() }
+    val myMinutes = (seconds / 60).roundToInt()
+    val tiedFastest = allRoutes.filter { (it.first / 60).roundToInt() == bestMinutes }
+    return when {
+        myMinutes == bestMinutes && tiedFastest.size == 1 -> "Mais rápida"
+        myMinutes == bestMinutes && metres == tiedFastest.minOf { it.second } -> "Mais curta"
+        else -> fallback
+    }
+}
+
 private fun side(modifier: String) = when (modifier) {
     "left" -> "à esquerda"
     "right" -> "à direita"

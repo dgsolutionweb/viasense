@@ -919,7 +919,7 @@ fun ScannerScreen(
                                 )
                                 if (dtc.freezeFrame.isNotEmpty()) {
                                     Text(
-                                        text = "Ver Freeze Frame →",
+                                        text = "Ver dados do momento →",
                                         color = c.accent,
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.SemiBold,

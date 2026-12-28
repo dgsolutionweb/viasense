@@ -222,7 +222,7 @@ fun ElectricRoutes(trip: TripController, onWaze: () -> Unit, onMaps: () -> Unit)
                 Text(it, color = c.amber, fontSize = 15.sp, lineHeight = 20.sp, modifier = Modifier.padding(6.dp))
                 EvButton("Tentar de novo", Modifier.fillMaxWidth()) { trip.retry() }
             }
-            val fastest = trip.routes.minOfOrNull { it.seconds }
+            val allRoutes = trip.routes.map { it.seconds to it.metres }
             trip.routes.forEachIndexed { index, route ->
                 Row(
                     Modifier.fillMaxWidth().height(74.dp)
@@ -233,7 +233,7 @@ fun ElectricRoutes(trip: TripController, onWaze: () -> Unit, onMaps: () -> Unit)
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(durationLabel(route.seconds), color = c.textPrimary, fontSize = 23.sp, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        val kind = if (route.seconds == fastest) "Mais rápida" else "Outra opção"
+                        val kind = routeKindLabel(route.seconds, route.metres, allRoutes, "Outra opção")
                         Text(if (route.via.isBlank()) kind else "$kind, ${route.via}", color = c.textSecondary, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Text(distanceLabel(route.metres), color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)

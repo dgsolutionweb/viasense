@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -689,7 +690,55 @@ fun ElectricFaultsScreen(
         Row(Modifier.weight(1f).fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 10.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 val area = fault?.let { faultArea(it.code) } ?: FaultArea.NONE
-                Image(painterResource(if (c.isDark) area.night else area.day), null, Modifier.weight(1f).fillMaxWidth(), contentScale = ContentScale.Fit)
+                val faultTone = when (fault?.severity) {
+                    DtcSeverity.CRITICAL -> c.red
+                    DtcSeverity.WARNING -> c.amber
+                    else -> c.amber
+                }
+                val baseArea = if (area == FaultArea.ENGINE) FaultArea.NONE else area
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().aspectRatio(1045f / 486f)) {
+                        Image(
+                            painterResource(if (c.isDark) baseArea.night else baseArea.day),
+                            null,
+                            Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Fit,
+                        )
+                        if (area == FaultArea.ENGINE) {
+                            Canvas(Modifier.fillMaxSize()) {
+                                val center = Offset(size.width * 0.21f, size.height * 0.56f)
+                                val glowRadius = size.width * 0.20f
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        colorStops = arrayOf(
+                                            0.0f to faultTone.copy(alpha = 0.42f),
+                                            0.45f to faultTone.copy(alpha = 0.16f),
+                                            1.0f to Color.Transparent,
+                                        ),
+                                        center = center,
+                                        radius = glowRadius,
+                                    ),
+                                    radius = glowRadius,
+                                    center = center,
+                                )
+                                drawCircle(
+                                    color = faultTone.copy(alpha = 0.55f),
+                                    radius = 18.dp.toPx(),
+                                    center = center,
+                                    style = Stroke(width = 1.5.dp.toPx()),
+                                )
+                                drawCircle(
+                                    color = faultTone.copy(alpha = 0.25f),
+                                    radius = 30.dp.toPx(),
+                                    center = center,
+                                    style = Stroke(width = 1.dp.toPx()),
+                                )
+                                drawCircle(color = faultTone, radius = 6.dp.toPx(), center = center)
+                                drawCircle(color = Color.White.copy(alpha = 0.9f), radius = 2.5.dp.toPx(), center = center)
+                            }
+                        }
+                    }
+                }
                 Readiness(state)
             }
             Column(Modifier.weight(1f).fillMaxHeight()) {
