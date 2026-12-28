@@ -96,8 +96,8 @@ Limitações conhecidas:
 Requisitos: JDK 21 e Android SDK (compileSdk 37).
 
 ```bash
-git clone --recurse-submodules https://github.com/dgsolutionweb/scanner-obd.git
-cd scanner-obd
+git clone --recurse-submodules https://github.com/dgsolutionweb/viasense.git
+cd viasense
 ./gradlew :androbd:assembleDebug
 ```
 

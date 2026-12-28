@@ -5,7 +5,7 @@
 O projeto usa um submódulo, então clone com:
 
 ```bash
-git clone --recurse-submodules https://github.com/dgsolutionweb/scanner-obd.git
+git clone --recurse-submodules https://github.com/dgsolutionweb/viasense.git
 ```
 
 Você precisa do JDK 21 e do Android SDK (compileSdk 37).
