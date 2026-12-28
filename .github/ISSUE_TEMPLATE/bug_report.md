@@ -17,7 +17,7 @@ labels: bug
 ## Ambiente
 
 - Celular e versão do Android:
-- Versão do Scanner OBD:
+- Versão do Viasense:
 - Adaptador OBD2 (tipo e modelo):
 - Carro (marca, modelo, ano, motor):
 

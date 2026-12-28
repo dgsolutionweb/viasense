@@ -135,7 +135,7 @@ class ObdConnectionService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startAsForeground("Scanner OBD pronto")
+        startAsForeground("Viasense pronto")
 
         when (intent?.action) {
             ACTION_CONNECT -> {
@@ -273,7 +273,7 @@ class ObdConnectionService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_scanner)
-            .setContentTitle("Scanner OBD")
+            .setContentTitle("Viasense")
             .setContentText(text)
             .setOngoing(true)
             .setContentIntent(pi)
@@ -286,7 +286,7 @@ class ObdConnectionService : Service() {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Conexão Scanner OBD2",
+                "Conexão com o carro",
                 NotificationManager.IMPORTANCE_LOW,
             )
             nm.createNotificationChannel(channel)

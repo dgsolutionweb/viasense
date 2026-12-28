@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--  AndrOBD -->
-    <string name="app_name" translatable="false">Scanner OBD</string>
-    <string name="copyright_fr3ts0n" translatable="false">Scanner OBD © 2026 dgsolutionweb · AndrOBD © 2015-2026 fr3ts0n</string>
+    <string name="app_name" translatable="false">Viasense</string>
+    <string name="copyright_fr3ts0n" translatable="false">Viasense © 2026 dgsolutionweb · AndrOBD © 2015-2026 fr3ts0n</string>
     <string name="translation_credits">Translation by fr3ts0n</string>
     <string name="app_description">Android OBD vehicle diagnostics app for ELM327 Bluetooth adapter</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>

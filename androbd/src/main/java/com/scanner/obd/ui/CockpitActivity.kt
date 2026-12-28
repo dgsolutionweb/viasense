@@ -681,7 +681,7 @@ class CockpitActivity : ComponentActivity() {
             showToast("$label não está instalado neste aparelho.")
             return
         }
-        // Automatically shrink Scanner OBD into floating PiP over Waze / Maps
+        // Automatically shrink Viasense into floating PiP over Waze / Maps
         tryEnterPip()
     }
 
@@ -746,7 +746,7 @@ class CockpitActivity : ComponentActivity() {
             showToast("Não foi possível gerar o relatório.")
             return
         }
-        startActivity(Intent.createChooser(intent, "Exportar relatório Scanner OBD"))
+        startActivity(Intent.createChooser(intent, "Exportar relatório Viasense"))
     }
 
     private fun showToast(message: String) {
@@ -1336,7 +1336,7 @@ private fun CockpitSettingsDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Configurações · Scanner OBD", color = c.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("Configurações · Viasense", color = c.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 TextButton(onClick = onDismiss) {
                     Text("Fechar", color = c.accent, fontWeight = FontWeight.SemiBold)
                 }

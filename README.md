@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/icon.png" width="112" alt="Ícone do Scanner OBD">
+  <img src="docs/icon.png" width="112" alt="Ícone do Viasense">
 </p>
 
-<h1 align="center">Scanner OBD</h1>
+<h1 align="center">Viasense</h1>
 
 <p align="center">
-  Scanner OBD2 e central multimídia para o celular no carro. Android, em português, sem anúncios e de código aberto.
+  Painel, mapa e diagnóstico do seu carro no celular: scanner OBD2 e central multimídia. Android, em português, sem anúncios e de código aberto.
 </p>
 
 <p align="center">
@@ -131,7 +131,7 @@ Configure tudo com o carro parado. Não manuseie o celular dirigindo. Limpar có
 
 ## Créditos e licença
 
-O Scanner OBD é um **fork do [AndrOBD](https://github.com/fr3ts0n/AndrOBD)**, de fr3ts0n e colaboradores, que fornece a base de comunicação OBD2. Modificações a partir de dezembro de 2026: interface nova em Jetpack Compose, modo multimídia, mapa e navegação, painel configurável, visual Elétrico, resposta de mensagens por voz, ícone e identidade próprios.
+O Viasense é um **fork do [AndrOBD](https://github.com/fr3ts0n/AndrOBD)**, de fr3ts0n e colaboradores, que fornece a base de comunicação OBD2. Modificações a partir de dezembro de 2026: interface nova em Jetpack Compose, modo multimídia, mapa e navegação, painel configurável, visual Elétrico, resposta de mensagens por voz, nome, ícone e identidade próprios. Até dezembro de 2026 o app se chamava Scanner OBD.
 
 Distribuído sob a [GNU GPL v3.0](LICENSE).
 

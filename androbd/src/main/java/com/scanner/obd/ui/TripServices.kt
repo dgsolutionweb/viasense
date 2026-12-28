@@ -41,7 +41,7 @@ private fun download(address: String): String {
     return try {
         connection.connectTimeout = 10_000
         connection.readTimeout = 15_000
-        connection.setRequestProperty("User-Agent", "ScannerOBD")
+        connection.setRequestProperty("User-Agent", "Viasense")
         check(connection.responseCode == 200) { "O serviço não respondeu. Tente de novo." }
         connection.inputStream.bufferedReader().use { it.readText() }
     } finally {

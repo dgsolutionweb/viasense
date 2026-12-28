@@ -9,7 +9,7 @@ import android.os.Build
 import com.scanner.obd.ui.CockpitActivity
 
 /**
- * Optional receiver that opens Scanner OBD automatically when the user connects
+ * Optional receiver that opens Viasense automatically when the user connects
  * to the configured car stereo or ELM327 Bluetooth device.
  */
 class CarBluetoothReceiver : BroadcastReceiver() {

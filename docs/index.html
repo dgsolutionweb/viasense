@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scanner OBD: o painel do carro no seu celular</title>
+<title>Viasense: o painel do carro no seu celular</title>
 <meta name="description" content="Scanner OBD2 e central multimídia para Android, em português, sem anúncios e de código aberto.">
 <meta name="theme-color" content="#0e0f10">
-<meta property="og:title" content="Scanner OBD">
+<meta property="og:title" content="Viasense">
 <meta property="og:description" content="Scanner OBD2 e central multimídia para Android, de código aberto.">
-<meta property="og:image" content="https://scanner.dgsolutionweb.com/screenshots/inicio.png">
+<meta property="og:image" content="https://viasense.dgsolutionweb.com/screenshots/inicio.png">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://scanner.dgsolutionweb.com/">
-<link rel="canonical" href="https://scanner.dgsolutionweb.com/">
-<link rel="icon" href="icon.png">
+<meta property="og:url" content="https://viasense.dgsolutionweb.com/">
+<link rel="canonical" href="https://viasense.dgsolutionweb.com/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
@@ -40,8 +41,9 @@ p{max-width:62ch;text-wrap:pretty}
 .muted{color:var(--muted)}
 
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px}
-.brand{display:flex;align-items:center;gap:12px;font:700 1.35rem var(--display);text-decoration:none}
-.brand img{width:40px;height:40px;border-radius:10px}
+.brand{display:flex;align-items:center;gap:12px;font:500 1.5rem/1 var(--body);text-decoration:none}
+.brand b{font-weight:600}
+.brand img{width:32px;height:36px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 1rem var(--body);text-decoration:none;cursor:pointer;transition:transform 140ms var(--ease-out),background-color 160ms ease}
 .btn.main{background:var(--text);border-color:var(--text);color:#111213}
@@ -210,7 +212,7 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
 <div class="trip" aria-hidden="true"></div>
 
 <header class="wrap">
-  <a class="brand" href="#topo"><img src="icon.png" alt="">Scanner OBD</a>
+  <a class="brand" href="#topo"><img src="logo.svg" alt="" width="32" height="36"><span><b>via</b>sense</span></a>
   <a class="btn" href="https://github.com/dgsolutionweb/scanner-obd">GitHub</a>
 </header>
 

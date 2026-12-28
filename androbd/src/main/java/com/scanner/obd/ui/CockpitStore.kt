@@ -815,7 +815,7 @@ class CockpitStore(context: Context) {
             val s = _state.value
             val recordedCopy = synchronized(samplesLock) { recordedSamples.toList() }
             val lines = buildList {
-                add("SCANNER OBD - RELATORIO ($kind)")
+                add("VIASENSE - RELATORIO ($kind)")
                 add("Data,${SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.forLanguageTag("pt-BR")).format(Date())}")
                 add("Veiculo,${s.vehicleProfile.name} (${formatDecimal(s.vehicleProfile.displacementLiters)} L · ${s.vehicleProfile.fuelType.label})")
                 add("Fonte,${s.connectionLabel}")
@@ -850,8 +850,8 @@ class CockpitStore(context: Context) {
                     addAll(recordedCopy)
                 }
             }
-            val file = saveFile("relatorio_scanner_obd", "csv", lines.joinToString("\n")) ?: return null
-            buildShareIntent(file, "text/csv", "Relatório Scanner OBD (CSV)")
+            val file = saveFile("relatorio_viasense", "csv", lines.joinToString("\n")) ?: return null
+            buildShareIntent(file, "text/csv", "Relatório Viasense (CSV)")
         } catch (_: Exception) {
             null
         }
@@ -881,7 +881,7 @@ class CockpitStore(context: Context) {
             }
 
             var y = 48f
-            canvas.drawText("Scanner OBD — Relatório ($kind)", 36f, y, titlePaint)
+            canvas.drawText("Viasense — Relatório ($kind)", 36f, y, titlePaint)
             y += 22f
             canvas.drawText(
                 "Data: ${SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.forLanguageTag("pt-BR")).format(Date())}",
@@ -939,11 +939,11 @@ class CockpitStore(context: Context) {
 
             doc.finishPage(page)
             val dir = appContext.getExternalFilesDir(null) ?: appContext.filesDir
-            val file = File(dir, "relatorio_scanner_obd_${fileStampFormat.format(Date())}.pdf")
+            val file = File(dir, "relatorio_viasense_${fileStampFormat.format(Date())}.pdf")
             FileOutputStream(file).use { doc.writeTo(it) }
             doc.close()
 
-            buildShareIntent(file, "application/pdf", "Relatório Scanner OBD (PDF)")
+            buildShareIntent(file, "application/pdf", "Relatório Viasense (PDF)")
         } catch (_: Exception) {
             null
         }
