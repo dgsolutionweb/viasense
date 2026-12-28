@@ -139,6 +139,6 @@ Também usa [MapLibre Native](https://github.com/maplibre/maplibre-native), [And
 
 No visual Elétrico, o carro foi renderizado a partir do modelo 3D [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), de Eric Chadwick / Darmstadt Graphics Group GmbH ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), com cores alteradas e logotipos removidos. A fonte é a [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), sob a [SIL Open Font License](docs/licencas/HankenGrotesk-OFL.txt).
 
-YouTube, Spotify, Waze e Google Maps são marcas de seus donos. Este projeto não tem vínculo com eles.
+WhatsApp, Telegram, Messenger, Signal, YouTube, Spotify, Waze e Google Maps são marcas de seus donos. Este projeto não tem vínculo com eles.
 
 Para contribuir, leia o [CONTRIBUTING.md](CONTRIBUTING.md).

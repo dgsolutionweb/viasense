@@ -73,6 +73,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 .screen{position:relative;overflow:hidden;aspect-ratio:2272/1080;border-radius:clamp(12px,2.6vw,32px);background:var(--surface)}
 /* os prints têm 128px de margem da câmera à esquerda, cortados aqui */
 .screen img{position:absolute;top:0;right:0;width:105.634%;max-width:none;height:100%}
+/* os prints do visual Elétrico já vêm sem a margem da câmera */
+.screen.whole{aspect-ratio:1600/718}
+.screen.whole img{width:100%}
 /* a tela nova aparece por cima; a antiga só some depois, sem escurecer no meio */
 #screen img{opacity:0;transition:opacity 0s 220ms}
 #screen img.on{opacity:1;z-index:1;transition:opacity 220ms ease}
@@ -114,6 +117,20 @@ figcaption{margin-top:12px;font-size:.95rem;color:var(--muted)}
 .media div::before{height:2px;background:var(--text)}
 .media p{color:var(--muted);margin-top:8px;font-size:1.0625rem}
 
+/* carro do visual Elétrico, com as cores que o app oferece */
+.garage{margin-top:48px;padding:clamp(20px,4vw,48px);border-radius:clamp(18px,3.4vw,44px);background:#e4e7ea;color:#111213}
+.cars{position:relative;width:min(100%,860px);aspect-ratio:1058/383;margin-inline:auto}
+/* a cor nova aparece por cima e a antiga só some depois */
+.cars img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 0s 220ms}
+.cars img.on{opacity:1;z-index:1;transition:opacity 220ms ease}
+.paints{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:clamp(16px,2.5vw,28px)}
+.paint{width:48px;height:48px;padding:6px;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer;transition:transform 140ms var(--ease-out)}
+.paint i{display:block;width:100%;height:100%;border-radius:50%;border:1px solid rgba(17,18,19,.28);background:var(--paint)}
+.paint[aria-pressed="true"]{border-color:var(--route)}
+.paint:focus-visible{outline-color:#111213}
+.paint:active{transform:scale(.97)}
+.paint-name{margin:8px auto 0;text-align:center;font-weight:600}
+
 table{width:100%;border-collapse:collapse;margin-top:40px;font-size:1.0625rem}
 th,td{text-align:left;vertical-align:top;padding:16px 16px 16px 0;border-bottom:1px solid var(--line)}
 th{font-weight:600}
@@ -133,6 +150,7 @@ footer p{margin-top:8px;max-width:80ch}
 
 @media (max-width:860px){
   .dock,.dock-on{gap:2px}
+  .paints{gap:0}
   .head{flex-direction:column;align-items:flex-start}
   .puck{width:28px;height:28px;margin:-14px 0 0 -14px}
   .tab{padding:0 8px;font-size:clamp(.8rem,3.6vw,1rem)}
@@ -183,7 +201,7 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
   .js .lines :is(li,div)::before,.js .lines li:last-child::after{transform:none}
   .js .trace .color,.js .trace.left .color{clip-path:none;opacity:0;transition:opacity 400ms ease}
   .js .trace.go .color{opacity:1}
-  .btn:active,.tab:active{transform:none}
+  .btn:active,.tab:active,.paint:active{transform:none}
 }
 </style>
 <script>document.documentElement.classList.add('js')</script>
@@ -273,6 +291,53 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
   </section>
 
   <section class="wrap">
+    <h2>Chegou mensagem? Responda falando</h2>
+    <p class="intro">O app mostra o que chega no WhatsApp, Telegram, SMS, Messenger e Signal, lê em voz alta e escreve a sua resposta.</p>
+    <div class="split">
+      <ul class="features lines">
+        <li><h3>Nada sai sem você confirmar</h3><p>Ele repete a resposta e espera você dizer "enviar", "repetir" ou "cancelar".</p></li>
+        <li><h3>Leitura automática, se você quiser</h3><p>Vem desligada. Ligada, o app lê ao chegar e pergunta se você quer responder.</p></li>
+        <li><h3>Segue como texto</h3><p>A resposta não vai em áudio, e os áudios recebidos só tocam no app de mensagens.</p></li>
+      </ul>
+      <figure>
+        <div class="phone"><div class="screen whole"><img src="screenshots/eletrico-mensagem.png" width="1600" height="718" loading="lazy" alt="Mensagem recebida sobre o mapa, com os botões Responder, Ouvir e Dispensar"></div></div>
+        <figcaption>Mensagem de exemplo, no visual Elétrico.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Visual Elétrico</h2>
+    <p class="intro">Inspirado nos painéis dos carros elétricos. É opcional: o Clássico continua lá, e os dois têm modo claro e escuro. Escolha a cor do carro.</p>
+    <div class="garage">
+      <div class="cars" id="cars">
+        <img class="on" src="carro/silver.webp" width="1058" height="383" loading="lazy" alt="Carro do visual Elétrico, na cor escolhida">
+      </div>
+      <div class="paints" id="paints" role="group" aria-label="Cor do carro">
+        <button class="paint" type="button" data-car="silver" aria-label="Prata" aria-pressed="true" style="--paint:#c4cad0"><i></i></button>
+        <button class="paint" type="button" data-car="white" aria-label="Branco" aria-pressed="false" style="--paint:#f6f7f8"><i></i></button>
+        <button class="paint" type="button" data-car="black" aria-label="Preto" aria-pressed="false" style="--paint:#15181c"><i></i></button>
+        <button class="paint" type="button" data-car="red" aria-label="Vermelho" aria-pressed="false" style="--paint:#c2242a"><i></i></button>
+        <button class="paint" type="button" data-car="blue" aria-label="Azul" aria-pressed="false" style="--paint:#1f56b8"><i></i></button>
+        <button class="paint" type="button" data-car="gray" aria-label="Cinza" aria-pressed="false" style="--paint:#5c636b"><i></i></button>
+      </div>
+      <p class="paint-name" id="paint-name" aria-hidden="true">Prata</p>
+    </div>
+    <div class="pair">
+      <div>
+        <div class="phone"><div class="screen whole"><img src="screenshots/eletrico-falhas.png" width="1600" height="718" loading="lazy" alt="Carro transparente com o motor destacado e a explicação da falha P0171"></div></div>
+        <h3>A falha aparece no carro</h3>
+        <p>O desenho destaca a região do problema quando o código aponta para o motor ou as rodas.</p>
+      </div>
+      <div>
+        <div class="phone"><div class="screen whole"><img src="screenshots/eletrico-navegacao.png" width="1600" height="718" loading="lazy" alt="Próxima curva em letras grandes ao lado do mapa em 3D, no modo claro"></div></div>
+        <h3>A próxima curva, bem grande</h3>
+        <p>Mapa dividido ou em tela cheia, com o ícone da sua posição na forma e na cor que você escolher.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
     <h2>E o resto da viagem</h2>
     <div class="media lines">
       <div><h3>Música e vídeo</h3><p>Arquivos do celular, YouTube, YT Music e Spotify dentro do app.</p></div>
@@ -291,7 +356,8 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
         <tr><th scope="row">Busca de lugares</th><td>Photon e o geocoder do Android</td><td>O texto digitado e a localização aproximada</td></tr>
         <tr><th scope="row">Rotas</th><td>OSRM, servidor de demonstração</td><td>Origem, paradas e destino</td></tr>
         <tr><th scope="row">Clima</th><td>Open-Meteo</td><td>A localização</td></tr>
-        <tr><th scope="row">Comandos de voz</th><td>Reconhecimento de voz do Android</td><td>O áudio, conforme o serviço do aparelho</td></tr>
+        <tr><th scope="row">Comandos e respostas por voz</th><td>Reconhecimento de voz do Google, ou o padrão do aparelho</td><td>O áudio do que você fala, conforme o serviço</td></tr>
+        <tr><th scope="row">Resposta de mensagens</th><td>O próprio app de mensagens</td><td>O texto que você confirmou</td></tr>
         <tr><th scope="row">YouTube e Spotify</th><td>Os próprios sites</td><td>O que o site normalmente recebe</td></tr>
       </tbody>
     </table>
@@ -320,8 +386,8 @@ cd scanner-obd
     <a href="https://github.com/dgsolutionweb/scanner-obd/issues">Relatar um problema</a>
     <a href="https://github.com/dgsolutionweb/scanner-obd/blob/main/LICENSE">Licença GPL-3.0</a>
   </nav>
-  <p>Versão modificada do <a class="inline" href="https://github.com/fr3ts0n/AndrOBD">AndrOBD</a>, de fr3ts0n e colaboradores. Dados de mapa © colaboradores do <a class="inline" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Clima por Open-Meteo (CC BY 4.0).</p>
-  <p>YouTube, Spotify, Waze e Google Maps são marcas de seus donos, sem vínculo com este projeto.</p>
+  <p>Versão modificada do <a class="inline" href="https://github.com/fr3ts0n/AndrOBD">AndrOBD</a>, de fr3ts0n e colaboradores. Dados de mapa © colaboradores do <a class="inline" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Clima por Open-Meteo (CC BY 4.0). Carro renderizado a partir do <a class="inline" href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a>, de Eric Chadwick / Darmstadt Graphics Group GmbH (<a class="inline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), com cores alteradas e logotipos removidos.</p>
+  <p>WhatsApp, Telegram, Messenger, Signal, YouTube, Spotify, Waze e Google Maps são marcas de seus donos, sem vínculo com este projeto.</p>
 </footer>
 
 <script>
@@ -431,6 +497,23 @@ cd scanner-obd
   new ResizeObserver(plan).observe(road);
   calm.addEventListener('change', plan);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (drive) seen ? drive.play() : drive.pause(); }).observe(road);
+
+  // as outras cores só são baixadas quando alguém as escolhe
+  const cars = document.getElementById('cars'), paints = [...document.querySelectorAll('.paint')];
+  const painted = { silver: cars.querySelector('img') };
+  let wanted = 'silver';
+  paints.forEach(b => b.addEventListener('click', async () => {
+    const id = wanted = b.dataset.car;
+    paints.forEach(o => o.setAttribute('aria-pressed', o === b));
+    document.getElementById('paint-name').textContent = b.getAttribute('aria-label');
+    if (!painted[id]) {
+      painted[id] = Object.assign(new Image(), { src: `carro/${id}.webp`, alt: painted.silver.alt });
+      cars.append(painted[id]);
+    }
+    try { await painted[id].decode(); } catch { return; }
+    if (wanted !== id) return;
+    Object.entries(painted).forEach(([k, img]) => { img.classList.toggle('on', k === id); img.setAttribute('aria-hidden', k !== id); });
+  }));
 
   const copy = document.getElementById('copy');
   let timer;
