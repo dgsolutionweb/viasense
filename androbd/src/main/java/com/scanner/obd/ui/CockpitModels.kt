@@ -38,6 +38,17 @@ enum class ThemePreference(val label: String) {
     AUTO("Automático"),
 }
 
+/** How the screens are drawn. Independent from [ThemePreference], which is only day or night. */
+enum class AppLook(val label: String) {
+    CLASSIC("Clássico"),
+    ELECTRIC("Elétrico"),
+    ;
+
+    companion object {
+        fun fromName(name: String?) = entries.firstOrNull { it.name == name } ?: CLASSIC
+    }
+}
+
 enum class FuelType(val label: String, val afr: Double, val densityGPerL: Double) {
     GASOLINE("Gasolina", afr = 14.7, densityGPerL = 740.0),
     ETHANOL("Etanol", afr = 9.0, densityGPerL = 790.0),
@@ -157,6 +168,10 @@ data class CockpitUiState(
     val autoLaunchBtEnabled: Boolean = false,
     val themePreference: ThemePreference = ThemePreference.DARK,
     val isDarkTheme: Boolean = true,
+    val look: AppLook = AppLook.CLASSIC,
+    val carPaint: CarPaint = CarPaint.SILVER,
+    val mapIcon: MapIcon = MapIcon.ARROW,
+    val mapIconColor: MapIconColor = MapIconColor.BLUE,
     val isHudMirrored: Boolean = false,
     val currentTime: String = "21:34",
 
@@ -208,5 +223,7 @@ data class CockpitUiState(
     val media: MediaState = MediaState(),
     val weather: WeatherState = WeatherState(),
     val latestMessage: IncomingMessage? = null,
+    /** messages are read aloud as they arrive */
+    val readMessages: Boolean = false,
     val hasMediaAccess: Boolean = false,
 )

@@ -16,9 +16,23 @@
 
 ![Tela inicial](docs/screenshots/inicio.png)
 
-> Os prints usam o **modo de demonstração**: os dados do carro são simulados.
+> Os prints usam dados de exemplo: carro, mensagens e viagens são simulados.
 
 ## Telas
+
+O app tem dois visuais, **Clássico** e **Elétrico**, cada um em modo claro e escuro. A troca fica nas configurações.
+
+### Elétrico
+
+![Tela inicial do visual Elétrico](docs/screenshots/eletrico-inicio.png)
+
+| Carro | Falhas |
+|---|---|
+| ![Carro](docs/screenshots/eletrico-carro.png) | ![Falhas](docs/screenshots/eletrico-falhas.png) |
+| **Navegação** | **Mensagem recebida** |
+| ![Navegação](docs/screenshots/eletrico-navegacao.png) | ![Mensagem](docs/screenshots/eletrico-mensagem.png) |
+
+### Clássico
 
 | Painel | Diagnóstico |
 |---|---|
@@ -51,6 +65,20 @@
 - Músicas e vídeos do celular, YouTube, YT Music e Spotify
 - Telefone, comandos de voz, clima e gaveta de apps
 
+### Mensagens por voz
+
+- Mostra as mensagens que chegam no WhatsApp, Telegram, SMS, Messenger e Signal, e lê em voz alta
+- Você responde falando: o app transcreve, lê de volta e só envia depois da sua confirmação
+- Leitura automática ao chegar, opcional e desligada de fábrica
+
+O app usa as notificações do celular e o botão de responder delas, por isso precisa do acesso às notificações. A resposta segue como **texto**, não como áudio, e os áudios recebidos só tocam no app de mensagens.
+
+### Aparência
+
+- Visual Clássico ou Elétrico, claro, escuro ou automático
+- Cor do carro no visual Elétrico, com a área da falha destacada no desenho
+- Ícone e cor da sua posição no mapa
+
 ## Estado do projeto
 
 Em desenvolvimento. As telas foram testadas em emulador e em celular; a leitura com adaptador dentro de um carro **ainda não foi validada** nesta versão. Relatos são muito bem-vindos.
@@ -58,7 +86,8 @@ Em desenvolvimento. As telas foram testadas em emulador e em celular; a leitura 
 Limitações conhecidas:
 
 - Sem trânsito, radares ou limites de velocidade.
-- A navegação foi pensada para o app aberto na tela.
+- A navegação e as mensagens foram pensadas para o app aberto na tela.
+- Conversas silenciadas ou com notificações desligadas não aparecem.
 - A busca e as rotas usam servidores públicos gratuitos, com limite de uso e sem garantia.
 - As rotas dependem dos dados do OpenStreetMap, que podem ter erros de mão das ruas. **Respeite sempre a sinalização.**
 
@@ -90,8 +119,11 @@ O app não tem anúncios nem coleta de estatísticas. Algumas funções enviam d
 | Busca de lugares | [Photon](https://photon.komoot.io) (e o geocoder do Android) | O texto digitado e a localização aproximada |
 | Rotas | [OSRM](https://project-osrm.org) (servidor de demonstração) | Origem, paradas e destino |
 | Clima | [Open-Meteo](https://open-meteo.com) | A localização |
-| Comandos de voz | Reconhecimento de voz do Android | O áudio, conforme o serviço do aparelho |
+| Comandos de voz e respostas faladas | Reconhecimento de voz do Google, ou o padrão do aparelho | O áudio do que você fala, conforme o serviço |
+| Resposta de mensagens | O próprio app de mensagens | O texto que você confirmou |
 | YouTube e Spotify | Os próprios sites | O que o site normalmente recebe |
+
+As mensagens recebidas ficam só na memória do app: não são gravadas em arquivo nem enviadas a servidores nossos. A leitura em voz alta usa o sintetizador de voz do aparelho.
 
 ## Segurança
 
@@ -99,11 +131,13 @@ Configure tudo com o carro parado. Não manuseie o celular dirigindo. Limpar có
 
 ## Créditos e licença
 
-O Scanner OBD é um **fork do [AndrOBD](https://github.com/fr3ts0n/AndrOBD)**, de fr3ts0n e colaboradores, que fornece a base de comunicação OBD2. Modificações a partir de dezembro de 2026: interface nova em Jetpack Compose, modo multimídia, mapa e navegação, painel configurável, ícone e identidade próprios.
+O Scanner OBD é um **fork do [AndrOBD](https://github.com/fr3ts0n/AndrOBD)**, de fr3ts0n e colaboradores, que fornece a base de comunicação OBD2. Modificações a partir de dezembro de 2026: interface nova em Jetpack Compose, modo multimídia, mapa e navegação, painel configurável, visual Elétrico, resposta de mensagens por voz, ícone e identidade próprios.
 
 Distribuído sob a [GNU GPL v3.0](LICENSE).
 
 Também usa [MapLibre Native](https://github.com/maplibre/maplibre-native), [AndroidX Media3](https://github.com/androidx/media), [usb-serial-for-android](https://github.com/mik3y/usb-serial-for-android) e [SpeedView](https://github.com/anastr/SpeedView). Dados de mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright). Dados de clima por Open-Meteo (CC BY 4.0).
+
+No visual Elétrico, o carro foi renderizado a partir do modelo 3D [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), de Eric Chadwick / Darmstadt Graphics Group GmbH ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), com cores alteradas e logotipos removidos. A fonte é a [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), sob a [SIL Open Font License](docs/licencas/HankenGrotesk-OFL.txt).
 
 YouTube, Spotify, Waze e Google Maps são marcas de seus donos. Este projeto não tem vínculo com eles.
 

@@ -1,6 +1,5 @@
 package com.scanner.obd.service
 
-import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
@@ -26,14 +25,6 @@ data class RealMediaInfo(
     val albumArt: Bitmap? = null,
 )
 
-data class IncomingMessage(
-    val id: String = "",
-    val appName: String = "",
-    val sender: String = "",
-    val text: String = "",
-    val timestampMs: Long = 0L,
-)
-
 class MediaSessionBridge : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
@@ -44,19 +35,20 @@ class MediaSessionBridge : NotificationListenerService() {
         super.onNotificationPosted(sbn)
         if (sbn == null) return
         val appName = messagingAppName(sbn.packageName) ?: return
-        val extras = sbn.notification?.extras ?: return
-        val sender = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
-        val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
-        if (sender.isBlank() || text.isBlank()) return
-        if (text.contains("procurando novas mensagens", ignoreCase = true)) return
+        when (val parsed = parseMessageNotification(sbn, appName)) {
+            is ParsedNotification.Incoming -> {
+                sbn.notification?.let(::replyActionOf)?.let { replies[sbn.key] = it }
+                inbox.post(parsed.message)
+            }
+            ParsedNotification.Answered -> inbox.remove(sbn.key)
+            null -> Unit
+        }
+    }
 
-        _latestMessage.value = IncomingMessage(
-            id = "${sbn.key}_${sbn.postTime}",
-            appName = appName,
-            sender = sender,
-            text = text,
-            timestampMs = sbn.postTime,
-        )
+    override fun onNotificationRemoved(sbn: StatusBarNotification?) {
+        super.onNotificationRemoved(sbn)
+        // the reply action is kept: an answer may be halfway through
+        sbn?.let { inbox.remove(it.key) }
     }
 
     private fun messagingAppName(pkg: String): String? = when (pkg) {
@@ -72,12 +64,12 @@ class MediaSessionBridge : NotificationListenerService() {
         private val _media = MutableStateFlow(RealMediaInfo())
         val media: StateFlow<RealMediaInfo> = _media.asStateFlow()
 
-        private val _latestMessage = MutableStateFlow<IncomingMessage?>(null)
-        val latestMessage: StateFlow<IncomingMessage?> = _latestMessage.asStateFlow()
+        val inbox = MessageInbox()
+        private val replies = java.util.concurrent.ConcurrentHashMap<String, ReplyAction>()
 
-        fun clearMessage() {
-            _latestMessage.value = null
-        }
+        /** Answers through the messaging app's own notification. False when that is no longer possible. */
+        fun reply(context: Context, message: IncomingMessage, text: String): Boolean =
+            replies[message.chat]?.send(context, text) ?: false
 
         fun hasNotificationAccess(context: Context): Boolean {
             val flat = android.provider.Settings.Secure.getString(

@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +30,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +68,27 @@ fun AppsScreen(onOpenApp: (String, String) -> Unit, onOpenSettings: () -> Unit) 
     val context = LocalContext.current
     val apps by produceState<List<InstalledApp>?>(null) {
         value = withContext(Dispatchers.IO) { installedApps(context) }
+    }
+    if (LocalAppLook.current == AppLook.ELECTRIC) {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(128.dp),
+            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            item {
+                AppTile("Ajustes", onOpenSettings) {
+                    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)).background(Color(0xFF5C636B)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Settings, null, tint = Color.White, modifier = Modifier.size(42.dp))
+                    }
+                }
+            }
+            items(apps.orEmpty(), key = { it.packageName }) { app ->
+                AppTile(app.label, { onOpenApp(app.packageName, app.label) }) {
+                    app.icon?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize()) }
+                }
+            }
+        }
+        return
     }
     Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -112,5 +136,17 @@ fun AppsScreen(onOpenApp: (String, String) -> Unit, onOpenSettings: () -> Unit) 
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AppTile(label: String, onClick: () -> Unit, picture: @Composable () -> Unit) {
+    Column(
+        Modifier.pressable(onClick = onClick).padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(Modifier.size(78.dp), contentAlignment = Alignment.Center) { picture() }
+        Text(label, color = CockpitTokens.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }

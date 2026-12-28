@@ -82,6 +82,10 @@ class TripController(context: Context, private val map: MapController) {
     private var ttsReady = false
     private var listening = false
 
+    /** set by the owner: somebody else is speaking or listening */
+    var holdVoice: () -> Boolean = { false }
+    val speaking: Boolean get() = ttsReady && tts?.isSpeaking == true
+
     private val listener = LocationListener { follow(it) }
 
     init {
@@ -331,7 +335,8 @@ class TripController(context: Context, private val map: MapController) {
             else -> return
         }
         val key = "$index-$stage"
-        if (key == spoken) return
+        // while the driver dictates, the turn waits for the next position instead of being lost
+        if (key == spoken || holdVoice()) return
         spoken = key
         say(if (stage == "now") text else "Em ${(ahead / 50).toInt().coerceAtLeast(1) * 50} metros, $text")
     }

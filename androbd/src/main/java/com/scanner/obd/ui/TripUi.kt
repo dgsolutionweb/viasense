@@ -86,10 +86,10 @@ val TRIP_PANEL_WIDTH: Dp = 320.dp
 
 private val tabular = TextStyle(fontFeatureSettings = "tnum")
 
-private fun arrival(seconds: Double) =
+internal fun arrival(seconds: Double) =
     SimpleDateFormat("HH:mm", Locale.forLanguageTag("pt-BR")).format(Date(System.currentTimeMillis() + (seconds * 1000).toLong()))
 
-private fun manoeuvreIcon(step: RouteStep?): ImageVector {
+internal fun manoeuvreIcon(step: RouteStep?): ImageVector {
     if (step == null) return Icons.Outlined.Navigation
     val left = step.modifier.contains("left")
     return when {

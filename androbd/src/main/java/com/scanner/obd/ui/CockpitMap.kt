@@ -30,6 +30,7 @@ import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
@@ -54,7 +55,10 @@ import androidx.lifecycle.LifecycleEventObserver
 import org.maplibre.android.MapLibre
 import org.maplibre.android.location.LocationComponentActivationOptions
 import org.maplibre.android.style.layers.BackgroundLayer
+import org.maplibre.android.style.layers.FillExtrusionLayer
+import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.location.OnCameraTrackingChangedListener
+import org.maplibre.android.location.engine.LocationEngineDefault
 import org.maplibre.android.location.modes.CameraMode
 import org.maplibre.android.location.modes.RenderMode
 import org.maplibre.android.maps.MapLibreMap
@@ -79,6 +83,7 @@ class MapController(context: Context, lifecycle: Lifecycle) {
     private var map: MapLibreMap? = null
     private var styleUrl = ""
     private var wantedStyle = STYLE_DARK
+    private var wantedLook = AppLook.CLASSIC
 
     /** false once the user drags the map away from the current position */
     var following by mutableStateOf(true)
@@ -88,6 +93,14 @@ class MapController(context: Context, lifecycle: Lifecycle) {
     private var chosen = 0
     private var marks: List<Place> = emptyList()
     private var navigating = false
+    private var markerIcon = MapIcon.ARROW
+    private var markerColor = MapIconColor.BLUE
+    private var street: RouteProgress? = null
+    private val locationEngine by lazy {
+        FilteredLocationEngine(LocationEngineDefault.getDefaultLocationEngine(appContext)) {
+            if (navigating) street?.headingAt(it.latitude, it.longitude) else null
+        }
+    }
 
     /** called when the user holds a finger on a spot of the map */
     var onLongPress: ((Double, Double) -> Unit)? = null
@@ -125,9 +138,29 @@ class MapController(context: Context, lifecycle: Lifecycle) {
         }
     }
 
-    fun setDark(dark: Boolean) {
+    fun setDark(dark: Boolean, look: AppLook = AppLook.CLASSIC) {
         wantedStyle = if (dark) STYLE_DARK else STYLE_LIGHT
+        // same tiles, other colours: the style has to be loaded again
+        if (look != wantedLook) styleUrl = ""
+        wantedLook = look
         applyStyle()
+    }
+
+    fun setMarker(icon: MapIcon, color: MapIconColor) {
+        markerIcon = icon
+        markerColor = color
+        val target = map ?: return
+        if (target.locationComponent.isLocationComponentActivated) target.style?.let { paintMarker(it) }
+    }
+
+    /**
+     * Replaces the library's own images with the chosen icon (grey while the signal is lost).
+     * The specialized location layer ignores custom image names, so the fixed ones are overwritten.
+     */
+    private fun paintMarker(style: Style) {
+        val size = (52 * appContext.resources.displayMetrics.density).toInt()
+        style.addImage("mapbox-location-icon", markerBitmap(markerIcon, markerColor.argb, size))
+        style.addImage("mapbox-location-stale-icon", markerBitmap(markerIcon, 0xFF9A9CA1.toInt(), size))
     }
 
     private fun applyStyle() {
@@ -136,7 +169,7 @@ class MapController(context: Context, lifecycle: Lifecycle) {
         styleUrl = wantedStyle
         val dark = wantedStyle == STYLE_DARK
         target.setStyle(wantedStyle) {
-            if (dark) liftStreets(it)
+            if (wantedLook == AppLook.ELECTRIC) paintElectric(it, dark) else if (dark) liftStreets(it)
             showLocation(it)
             drawTrip()
         }
@@ -154,6 +187,7 @@ class MapController(context: Context, lifecycle: Lifecycle) {
     fun showTrip(routes: List<Route>, selected: Int, stops: List<Place>, frame: Boolean) {
         trip = routes
         chosen = selected
+        street = routes.getOrNull(selected)?.let { RouteProgress(it.points) }
         marks = stops
         drawTrip()
         if (frame) frameTrip()
@@ -229,6 +263,42 @@ class MapController(context: Context, lifecycle: Lifecycle) {
         }
     }
 
+    /** Greys for the city and one colour for the route, by night and by day. */
+    private fun paintElectric(style: Style, dark: Boolean) {
+        val ground = if (dark) "#14171C" else "#ECEEF0"
+        val main = if (dark) "#5A6676" else "#FFFFFF"
+        val minor = if (dark) "#363E49" else "#FFFFFF"
+        val casing = if (dark) "#0F1216" else "#D3D7DC"
+        val water = if (dark) "#12263A" else "#BCD3E4"
+        val green = if (dark) "#17231F" else "#D9E5D8"
+        val building = if (dark) "#1E2229" else "#E1E4E7"
+        style.layers.forEach { layer ->
+            when (layer) {
+                is BackgroundLayer -> layer.setProperties(PropertyFactory.backgroundColor(ground))
+                is LineLayer -> if (layer.sourceLayer == "transportation") {
+                    val color = when {
+                        layer.id.contains("casing") -> casing
+                        MAIN_ROADS.any { layer.id.contains(it) } -> main
+                        else -> minor
+                    }
+                    layer.setProperties(PropertyFactory.lineColor(color))
+                }
+                is FillLayer -> when (layer.sourceLayer) {
+                    "water" -> layer.setProperties(PropertyFactory.fillColor(water))
+                    "park", "landcover" -> layer.setProperties(PropertyFactory.fillColor(green))
+                    "landuse" -> layer.setProperties(PropertyFactory.fillColor(ground))
+                    "building" -> layer.setProperties(PropertyFactory.fillColor(building))
+                }
+                is FillExtrusionLayer -> layer.setProperties(PropertyFactory.fillExtrusionColor(building))
+                // the dark style writes the names in dark grey, unreadable from the driver's seat
+                is SymbolLayer -> {
+                    if (dark) layer.setProperties(PropertyFactory.textColor("#B4BECA"), PropertyFactory.textHaloColor(ground), PropertyFactory.textHaloWidth(1.6f))
+                    if (layer.sourceLayer == "transportation_name") layer.setProperties(PropertyFactory.textSize(14f))
+                }
+            }
+        }
+    }
+
     @SuppressLint("MissingPermission")
     private fun showLocation(style: Style) {
         val target = map ?: return
@@ -238,13 +308,16 @@ class MapController(context: Context, lifecycle: Lifecycle) {
         val location = target.locationComponent
         location.activateLocationComponent(
             LocationComponentActivationOptions.builder(appContext, style)
-                .useDefaultLocationEngine(true)
+                .useDefaultLocationEngine(false)
+                .locationEngine(locationEngine)
                 // the specialized layer stays on top of the tilted 3D buildings
                 .useSpecializedLocationLayer(true)
                 .build(),
         )
         location.isLocationComponentEnabled = true
         location.renderMode = RenderMode.GPS
+        // after the render mode: it is what makes the library write its images
+        paintMarker(style)
         location.addOnCameraTrackingChangedListener(
             object : OnCameraTrackingChangedListener {
                 override fun onCameraTrackingDismissed() {
@@ -282,6 +355,7 @@ fun MapPanel(
 ) {
     val c = CockpitTokens.colors
     LaunchedEffect(state.isDarkTheme) { controller.setDark(state.isDarkTheme) }
+    LaunchedEffect(state.mapIcon, state.mapIconColor) { controller.setMarker(state.mapIcon, state.mapIconColor) }
     LaunchedEffect(state.gpsReady) { if (state.gpsReady) controller.refreshLocation() }
 
     Box(modifier = modifier.clip(RoundedCornerShape(16.dp)).background(c.surface)) {

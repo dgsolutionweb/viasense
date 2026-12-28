@@ -380,7 +380,7 @@ fun CockpitHomeScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
-                                    text = "${msg.appName} · ${msg.sender}",
+                                    text = "${msg.appName} · ${msg.title}",
                                     color = c.textSecondary,
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.SemiBold,

@@ -250,7 +250,7 @@ private fun MessageOrWeather(state: CockpitUiState, actions: MultimediaActions, 
             if (message != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text("${message.appName} · ${message.sender}", color = c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text("${message.appName} · ${message.title}", color = c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         Text(message.text, color = c.textPrimary, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     TopPillButton(label = "Ouvir", active = true, onClick = actions.speakMessage)

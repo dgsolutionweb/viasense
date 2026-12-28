@@ -1,6 +1,7 @@
 package com.scanner.obd.ui
 
 import java.util.Locale
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -90,6 +91,27 @@ class RouteProgress(private val points: List<Pair<Double, Double>>) {
             if (away < best.offRoute) best = Fix(starts[i] + t * (starts[i + 1] - starts[i]), away)
         }
         return best
+    }
+
+    /** Compass direction of the stretch nearest to the position, or null when it is not on the route. */
+    fun headingAt(lat: Double, lon: Double, maxAway: Double = 30.0): Float? {
+        val x = lon * METRES_PER_DEGREE * cos
+        val y = lat * METRES_PER_DEGREE
+        var closest = maxAway
+        var heading: Float? = null
+        for (i in 0 until points.size - 1) {
+            val dx = xs[i + 1] - xs[i]
+            val dy = ys[i + 1] - ys[i]
+            val squared = dx * dx + dy * dy
+            if (squared == 0.0) continue
+            val t = (((x - xs[i]) * dx + (y - ys[i]) * dy) / squared).coerceIn(0.0, 1.0)
+            val away = hypot(x - xs[i] - t * dx, y - ys[i] - t * dy)
+            if (away <= closest) {
+                closest = away
+                heading = Math.toDegrees(atan2(dx, dy)).toFloat().mod(360f)
+            }
+        }
+        return heading
     }
 }
 

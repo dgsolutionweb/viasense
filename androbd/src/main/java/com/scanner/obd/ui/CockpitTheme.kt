@@ -80,6 +80,39 @@ private val LightCockpitColors = CockpitColors(
     navBar = Color(0xFFFFFFFF),
 )
 
+/** The electric look: cooler greys and one blue for whatever can be touched. */
+internal val ElectricDarkColors = DarkCockpitColors.copy(
+    background = Color(0xFF0F1115),
+    surface = Color(0xFF1B1F26),
+    surfaceElevated = Color(0xFF2B313A),
+    border = Color(0xFF2B313A),
+    textPrimary = Color(0xFFF3F5F7),
+    textSecondary = Color(0xFF98A2AD),
+    accent = Color(0xFF6CA6FF),
+    accentSoft = Color(0x296CA6FF),
+    onAccent = Color(0xFF0A1730),
+    amber = Color(0xFFFFB52E),
+    red = Color(0xFFFF6B66),
+    gaugeTrack = Color(0xFF2B313A),
+    navBar = Color(0xFF1B1F26),
+)
+
+internal val ElectricLightColors = LightCockpitColors.copy(
+    background = Color(0xFFF4F5F6),
+    surface = Color(0xFFFFFFFF),
+    surfaceElevated = Color(0xFFE4E7EA),
+    border = Color(0xFFDFE3E7),
+    textPrimary = Color(0xFF171A1F),
+    textSecondary = Color(0xFF59626C),
+    accent = Color(0xFF1A5FD6),
+    accentSoft = Color(0x1F1A5FD6),
+    onAccent = Color(0xFFFFFFFF),
+    amber = Color(0xFF8A5B00),
+    red = Color(0xFFC22222),
+    gaugeTrack = Color(0xFFDFE3E7),
+    navBar = Color(0xFFFFFFFF),
+)
+
 val LocalCockpitColors = staticCompositionLocalOf { DarkCockpitColors }
 
 object CockpitTokens {
@@ -136,12 +169,47 @@ private val CockpitTypography = Typography(
     ),
 )
 
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+private fun hanken(weight: FontWeight) = androidx.compose.ui.text.font.Font(
+    com.fr3ts0n.ecu.gui.androbd.R.font.hanken_grotesk,
+    weight,
+    variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(
+        androidx.compose.ui.text.font.FontVariation.weight(weight.weight),
+    ),
+)
+
+internal val ElectricFont = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map(::hanken),
+)
+
+/** Every text style in the new typeface, so screens shared with the classic look follow it too. */
+private val ElectricTypography = Typography().run {
+    fun TextStyle.ev() = copy(fontFamily = ElectricFont, letterSpacing = 0.sp)
+    Typography(
+        displayLarge.ev(), displayMedium.ev(), displaySmall.ev(),
+        headlineLarge.ev(), headlineMedium.ev(), headlineSmall.ev(),
+        titleLarge.ev(), titleMedium.ev(), titleSmall.ev(),
+        bodyLarge.ev(), bodyMedium.ev(), bodySmall.ev(),
+        labelLarge.ev(), labelMedium.ev(), labelSmall.ev(),
+    )
+}
+
+/** Lets a screen choose its layout without passing the look through every call. */
+val LocalAppLook = staticCompositionLocalOf { AppLook.CLASSIC }
+
 @Composable
 fun CockpitTheme(
     darkTheme: Boolean,
+    look: AppLook = AppLook.CLASSIC,
     content: @Composable () -> Unit,
 ) {
-    val palette = if (darkTheme) DarkCockpitColors else LightCockpitColors
+    val electric = look == AppLook.ELECTRIC
+    val palette = when {
+        electric && darkTheme -> ElectricDarkColors
+        electric -> ElectricLightColors
+        darkTheme -> DarkCockpitColors
+        else -> LightCockpitColors
+    }
     val m3Scheme = if (darkTheme) {
         darkColorScheme(
             primary = palette.accent,
@@ -170,10 +238,11 @@ fun CockpitTheme(
         )
     }
 
-    CompositionLocalProvider(LocalCockpitColors provides palette) {
+    CompositionLocalProvider(LocalCockpitColors provides palette, LocalAppLook provides look) {
         MaterialTheme(
-            colorScheme = m3Scheme,
-            typography = CockpitTypography,
+            // sliders take their empty track from here
+            colorScheme = if (electric) m3Scheme.copy(secondaryContainer = palette.surfaceElevated) else m3Scheme,
+            typography = if (electric) ElectricTypography else CockpitTypography,
             content = content,
         )
     }

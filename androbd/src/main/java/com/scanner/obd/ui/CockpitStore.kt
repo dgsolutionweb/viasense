@@ -18,7 +18,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
 import android.os.SystemClock
-import android.speech.tts.TextToSpeech
 import android.view.KeyEvent
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
@@ -28,7 +27,6 @@ import com.fr3ts0n.ecu.gui.androbd.CommService
 import com.fr3ts0n.ecu.prot.obd.ElmProt
 import com.fr3ts0n.ecu.prot.obd.ObdProt
 import com.scanner.obd.service.CarBluetoothReceiver
-import com.scanner.obd.service.IncomingMessage
 import com.scanner.obd.service.MediaSessionBridge
 import com.scanner.obd.service.ObdConnectionService
 import kotlinx.coroutines.CoroutineScope
@@ -67,8 +65,6 @@ class CockpitStore(context: Context) {
     private var simTick = 0
     private var lastAlertBeepMs = 0L
     private var toneGenerator: ToneGenerator? = null
-    private var tts: TextToSpeech? = null
-    private var ttsReady = false
     private var lastWeatherRefreshTick = -1000
     private var lastGpsLocation: Location? = null
     private var gpsSpeedKmh: Int = 0
@@ -225,6 +221,11 @@ class CockpitStore(context: Context) {
             },
             themePreference = themePref,
             isDarkTheme = isDark,
+            look = AppLook.fromName(prefs.getString("app_look", null)),
+            readMessages = prefs.getBoolean("read_messages", false),
+            carPaint = CarPaint.fromName(prefs.getString("car_paint", null)),
+            mapIcon = MapIcon.fromName(prefs.getString("map_icon", null)),
+            mapIconColor = MapIconColor.fromName(prefs.getString("map_icon_color", null)),
             vehicleProfile = profile,
             savedAdapterName = savedAdapter?.second.orEmpty(),
             savedAdapterIsBle = savedAdapter?.third ?: false,
@@ -268,17 +269,6 @@ class CockpitStore(context: Context) {
 
     fun start() {
         if (tickerJob?.isActive == true) return
-        if (tts == null) {
-            try {
-                tts = TextToSpeech(appContext) { status ->
-                    if (status == TextToSpeech.SUCCESS) {
-                        tts?.language = Locale.forLanguageTag("pt-BR")
-                        ttsReady = true
-                    }
-                }
-            } catch (_: Exception) {
-            }
-        }
         startGpsTrackingIfPermitted()
         tickerJob = scope.launch {
             while (isActive) {
@@ -339,13 +329,6 @@ class CockpitStore(context: Context) {
         } catch (_: Exception) {
         }
         toneGenerator = null
-        try {
-            tts?.stop()
-            tts?.shutdown()
-        } catch (_: Exception) {
-        }
-        tts = null
-        ttsReady = false
     }
 
     fun setAutoLaunchBt(enabled: Boolean) {
@@ -359,16 +342,10 @@ class CockpitStore(context: Context) {
         _state.update { it.copy(autoLaunchBtEnabled = enabled) }
     }
 
-    fun speakMessage(msg: IncomingMessage) {
-        val spoken = "Mensagem de ${msg.sender} no ${msg.appName}: ${msg.text}"
-        if (ttsReady) {
-            tts?.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, "obd_msg_${msg.id}")
-        }
-    }
-
-    fun dismissMessage() {
-        MediaSessionBridge.clearMessage()
-        _state.update { it.copy(latestMessage = null) }
+    /** Read each message aloud as it arrives and offer to answer it. */
+    fun setReadMessages(enabled: Boolean) {
+        prefs.edit().putBoolean("read_messages", enabled).apply()
+        _state.update { it.copy(readMessages = enabled) }
     }
 
     fun openAppByPackage(pkg: String, fallbackUri: String? = null): Boolean {
@@ -468,6 +445,21 @@ class CockpitStore(context: Context) {
                 isDarkTheme = resolveIsDark(pref),
             )
         }
+    }
+
+    fun setMapMarker(icon: MapIcon, color: MapIconColor) {
+        prefs.edit().putString("map_icon", icon.name).putString("map_icon_color", color.name).apply()
+        _state.update { it.copy(mapIcon = icon, mapIconColor = color) }
+    }
+
+    fun setLook(look: AppLook) {
+        prefs.edit().putString("app_look", look.name).apply()
+        _state.update { it.copy(look = look) }
+    }
+
+    fun setCarPaint(paint: CarPaint) {
+        prefs.edit().putString("car_paint", paint.name).apply()
+        _state.update { it.copy(carPaint = paint) }
     }
 
     fun toggleHudMirror() {
@@ -1048,7 +1040,7 @@ class CockpitStore(context: Context) {
             MediaSessionBridge.refreshFromSessions(appContext)
         }
         val realMedia = MediaSessionBridge.media.value
-        val latestMsg = MediaSessionBridge.latestMessage.value
+        val latestMsg = MediaSessionBridge.inbox.chats.value.lastOrNull()
         val savedAdapter = ObdConnectionService.getLastSavedAdapter(appContext)
         val savedSourceName = prefs.getString(KEY_SOURCE_MODE, DataSourceMode.GPS_MULTIMEDIA.name)
         val sourceMode = runCatching { DataSourceMode.valueOf(savedSourceName ?: "GPS_MULTIMEDIA") }

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.CallMade
 import androidx.compose.material.icons.outlined.CallMissed
 import androidx.compose.material.icons.outlined.CallReceived
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -54,11 +55,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Immutable
 data class Contact(val name: String, val number: String, val starred: Boolean)
@@ -120,6 +121,8 @@ object PhoneBook {
 
 private enum class PhoneTab(val label: String) { RECENTS("Recentes"), FAVORITES("Favoritos"), CONTACTS("Contatos") }
 
+private val CallGreen = Color(0xFF157F47)
+
 private val EMERGENCY = listOf("Polícia" to "190", "SAMU" to "192", "Bombeiros" to "193")
 
 @Composable
@@ -141,9 +144,10 @@ fun PhoneScreen(onDial: (String) -> Unit) {
     }
     val missing = remember(permissionRound) { PhoneBook.permissions.any { !MediaLibrary.has(context, it) } }
 
-    Row(modifier = Modifier.fillMaxSize().padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    val electric = LocalAppLook.current == AppLook.ELECTRIC
+    Row(modifier = Modifier.fillMaxSize().padding(if (electric) 12.dp else 10.dp), horizontalArrangement = Arrangement.spacedBy(if (electric) 30.dp else 10.dp)) {
         Column(modifier = Modifier.weight(0.58f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (electric) EvTabs(PhoneTab.entries.map { it to it.label }, tab) { tab = it } else Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 PhoneTab.entries.forEach { item ->
                     val selected = item == tab
                     Text(
@@ -195,13 +199,16 @@ fun PhoneScreen(onDial: (String) -> Unit) {
                 }
             }
 
-            LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (electric) 0.dp else 6.dp)) {
                 when (tab) {
                     PhoneTab.RECENTS -> {
                         if (recents.isEmpty()) item { EmptyNote("Nenhuma ligação recente") }
                         val now = System.currentTimeMillis()
                         recents.groupBy { dayGroup(it.timeMs, now) }.forEach { (group, calls) ->
-                            item { Text(group.label, color = c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                            item {
+                                if (electric) Text(group.label, color = c.textSecondary, fontSize = 14.sp, modifier = Modifier.padding(start = 14.dp, top = 6.dp))
+                                else Text(group.label, color = c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
                             items(calls) { call ->
                                 val format = if (group == DayGroup.OLDER) "dd/MM HH:mm" else "HH:mm"
                                 PersonRow(
@@ -275,10 +282,10 @@ fun PhoneScreen(onDial: (String) -> Unit) {
                                     .fillMaxHeight()
                                     .pressable { if (typed.length < 18) typed += key }
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(c.surfaceElevated),
+                                    .background(if (electric) Color.Transparent else c.surfaceElevated),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Text(key.toString(), color = c.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                                Text(key.toString(), color = c.textPrimary, fontSize = if (electric) 30.sp else 22.sp, fontWeight = if (electric) FontWeight.Medium else FontWeight.SemiBold)
                             }
                         }
                     }
@@ -289,11 +296,11 @@ fun PhoneScreen(onDial: (String) -> Unit) {
                         .height(46.dp)
                         .pressable(enabled = typed.isNotEmpty()) { onDial(typed) }
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (typed.isEmpty()) c.surfaceElevated else c.accent),
+                        .background(if (electric) CallGreen.copy(alpha = if (typed.isEmpty()) 0.45f else 1f) else if (typed.isEmpty()) c.surfaceElevated else c.accent),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    val tint = if (typed.isEmpty()) c.textSecondary else c.onAccent
+                    val tint = if (electric) Color.White else if (typed.isEmpty()) c.textSecondary else c.onAccent
                     Icon(Icons.Outlined.Call, null, tint = tint, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Ligar", color = tint, fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -317,6 +324,19 @@ private fun EmptyNote(text: String) {
 @Composable
 private fun PersonRow(name: String, detail: String, kind: CallKind?, onClick: () -> Unit) {
     val c = CockpitTokens.colors
+    if (LocalAppLook.current == AppLook.ELECTRIC) {
+        Row(Modifier.fillMaxWidth().height(62.dp).pressable(onClick = onClick).hairline().padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(name, color = c.textPrimary, fontSize = 18.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val missed = kind == CallKind.MISSED
+                Text(if (missed) "$detail, perdida" else detail, color = if (missed) c.red else c.textSecondary, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1)
+            }
+            Box(Modifier.width(62.dp).height(48.dp).clip(RoundedCornerShape(10.dp)).background(CallGreen), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Call, "Ligar", tint = Color.White, modifier = Modifier.size(24.dp))
+            }
+        }
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()

@@ -19,6 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.viewinterop.AndroidView
+import com.scanner.obd.service.IncomingMessage
+import com.scanner.obd.service.MediaSessionBridge
 
 /**
  * Everything the phone does as a multimedia unit: map, player, web players and voice. Must be
@@ -30,8 +32,26 @@ class Multimedia(private val activity: ComponentActivity, private val store: Coc
     val voice = VoiceListener(activity)
     private val mapHolder = lazy { MapController(activity, activity.lifecycle) }
     val map: MapController by mapHolder
-    private val tripHolder = lazy { TripController(activity, map) }
+    private val tripHolder = lazy { TripController(activity, map).also { it.holdVoice = { carVoice.busy } } }
     val trip: TripController by tripHolder
+
+    private var resumeMusic = false
+    private val carVoice = CarVoice(activity) { busy ->
+        if (busy) {
+            resumeMusic = hub.playback.isPlaying
+            hub.pause()
+        } else if (resumeMusic) {
+            resumeMusic = false
+            if (!hub.playback.isPlaying) hub.toggle()
+        }
+    }
+    val talk = MessageTalk(
+        audio = carVoice,
+        send = { message, text -> MediaSessionBridge.reply(activity, message, text) },
+        onHandled = { MediaSessionBridge.inbox.handled(it) },
+    )
+    /** nothing else is speaking or listening, so a message may be read aloud */
+    val quiet: Boolean get() = !voice.listening && !carVoice.inCall && !(tripHolder.isInitialized() && trip.speaking)
 
     var mediaSource by mutableStateOf(MediaSource.MUSIC)
 
@@ -40,20 +60,35 @@ class Multimedia(private val activity: ComponentActivity, private val store: Coc
     /** set by the screen, to bring up the big map */
     var onShowMap: () -> Unit = {}
 
+    private var withMicrophone: () -> Unit = {}
     private val microphone = activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (it) listen() else toast("Permita o microfone para usar a voz.")
+        if (it) withMicrophone() else toast("Permita o microfone para usar a voz.")
     }
 
-    fun listen() {
-        if (!MediaLibrary.has(activity, Manifest.permission.RECORD_AUDIO)) {
-            microphone.launch(Manifest.permission.RECORD_AUDIO)
-            return
-        }
+    private fun needsMicrophone(action: () -> Unit) {
+        if (MediaLibrary.has(activity, Manifest.permission.RECORD_AUDIO)) return action()
+        withMicrophone = action
+        microphone.launch(Manifest.permission.RECORD_AUDIO)
+    }
+
+    fun answer(message: IncomingMessage) = needsMicrophone { talk.answer(message) }
+
+    /** Reading on arrival also offers to answer, which takes the microphone. */
+    fun setReadMessages(enabled: Boolean) {
+        store.setReadMessages(enabled)
+        if (enabled) needsMicrophone { }
+    }
+
+    fun listen() = needsMicrophone(::listenToCommand)
+
+    private fun listenToCommand() {
+        if (talk.busy) talk.close()
         // silence our own sound so the recognizer hears the driver
         val wasPlaying = hub.playback.isPlaying
         hub.pause()
         voice.start(
-            onCommand = { command ->
+            onHeard = { heard ->
+                val command = parseVoiceCommand(heard)
                 when {
                     !wasPlaying || command is VoiceCommand.Pause -> run(command)
                     command is VoiceCommand.Next -> { hub.toggle(); hub.next() }
@@ -198,6 +233,8 @@ class Multimedia(private val activity: ComponentActivity, private val store: Coc
 
     fun release() {
         voice.cancel()
+        talk.close()
+        carVoice.release()
         if (tripHolder.isInitialized()) trip.release()
         hub.release()
         web.release()

@@ -75,10 +75,12 @@ fun CockpitCard(
 ) {
     val c = CockpitTokens.colors
     val shape = RoundedCornerShape(16.dp)
-    val baseModifier = modifier
+    // the electric look lays things straight on the background
+    val chrome = if (LocalAppLook.current == AppLook.ELECTRIC) modifier else modifier
         .clip(shape)
         .background(c.surface)
         .border(BorderStroke(1.dp, c.border), shape)
+    val baseModifier = chrome
         .let { m ->
             if (onClick != null) m.clickable(onClick = onClick) else m
         }
