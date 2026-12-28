@@ -1,6 +1,18 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+
+def keystorePath = System.getenv('VIASENSE_KEYSTORE_PATH') ?: localProps.getProperty('viasense.keystore.path')
+def keystorePassword = System.getenv('VIASENSE_KEYSTORE_PASSWORD') ?: localProps.getProperty('viasense.keystore.password')
+def keyAliasValue = System.getenv('VIASENSE_KEY_ALIAS') ?: localProps.getProperty('viasense.key.alias')
+def keyPasswordValue = System.getenv('VIASENSE_KEY_PASSWORD') ?: localProps.getProperty('viasense.key.password')
+def hasReleaseSigning = keystorePath && keystorePassword && keyAliasValue && keyPasswordValue
+
 android {
     namespace = 'com.fr3ts0n.ecu.gui.androbd'
     compileSdk 37
@@ -39,11 +51,25 @@ android {
         baseline = file("lint-baseline.xml")
     }
 
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile file(keystorePath)
+                storePassword keystorePassword
+                keyAlias keyAliasValue
+                keyPassword keyPasswordValue
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }
