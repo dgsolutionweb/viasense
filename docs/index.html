@@ -61,7 +61,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 .hero-row{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:space-between;margin-top:20px}
 .hero p{max-width:46ch;font-size:1.25rem}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
-.status{display:flex;gap:10px;align-items:baseline;margin-top:16px;font-size:1rem;color:var(--muted)}
+.reqs{margin-top:16px;font-size:.95rem;color:var(--muted)}
+.status{display:flex;gap:10px;align-items:baseline;margin-top:10px;font-size:1rem;color:var(--muted)}
 .status::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--warn)}
 
 .stage{position:relative;margin-top:clamp(28px,3.5vw,40px)}
@@ -171,7 +172,7 @@ footer p{margin-top:8px;max-width:80ch}
 @keyframes fade{from{opacity:0}}
 h1 span{display:inline-block;overflow:clip;padding-bottom:.14em;margin-bottom:-.14em}
 h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-out) var(--d,0ms) both}
-.hero-row,.status{animation:rise 500ms var(--ease-out) 260ms both}
+.hero-row,.reqs,.status{animation:rise 500ms var(--ease-out) 260ms both}
 .frame{--y:28px;animation:rise 800ms var(--ease-out) 340ms both}
 .road{animation:draw 1100ms var(--ease-in-out) 700ms both}
 
@@ -196,7 +197,7 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  h1 b,.hero-row,.status,.frame,.road{animation:fade 300ms ease both}
+  h1 b,.hero-row,.reqs,.status,.frame,.road{animation:fade 300ms ease both}
   .frame .phone{animation:none}
   .trip,.puck{display:none}
   .dock-on,.js .lines :is(li,div)::before,.js .lines li:last-child::after{transition:none}
@@ -226,6 +227,7 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
         <a class="btn" href="https://github.com/dgsolutionweb/viasense">Ver no GitHub</a>
       </div>
     </div>
+    <p class="reqs">Android 6+ · instalação direta por APK (fora da Play Store) · leitura do motor requer adaptador ELM327 Bluetooth (mapa e mídia funcionam sem adaptador).</p>
     <p class="status">Em desenvolvimento. A leitura com adaptador dentro de um carro ainda não foi validada.</p>
 
     <div class="stage">
@@ -269,8 +271,8 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
         <li><h3>Modo HUD</h3><p>Espelha os números para refletir no para-brisa.</p></li>
       </ul>
       <figure>
-        <div class="phone"><div class="screen"><img src="screenshots/diagnostico.png" width="2400" height="1080" loading="lazy" alt="Código P0171, mistura pobre, com explicação"></div></div>
-        <figcaption>Exemplo do modo de demonstração: código P0171 com explicação.</figcaption>
+        <div class="phone"><div class="screen whole"><img src="screenshots/eletrico-carro.png" width="1600" height="718" loading="lazy" alt="Painel do carro no modo claro com velocidade, rotação, temperatura, bateria, carga do motor e acelerador"></div></div>
+        <figcaption>Exemplo do modo de demonstração, no visual Elétrico claro.</figcaption>
       </figure>
     </div>
   </section>
@@ -367,7 +369,7 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
 
   <section class="wrap" id="compilar">
     <h2>Código aberto</h2>
-    <p class="intro">Baixe o <a class="inline" href="https://github.com/dgsolutionweb/viasense/releases/latest/download/viasense.apk" download>APK beta para Android</a> (ou veja todas as <a class="inline" href="https://github.com/dgsolutionweb/viasense/releases">versões</a>). Com JDK 21 e Android SDK, você também pode compilar o seu.</p>
+    <p class="intro">Baixe o <a class="inline" href="https://github.com/dgsolutionweb/viasense/releases/latest/download/viasense.apk" download>APK beta para Android</a> (ou veja todas as <a class="inline" href="https://github.com/dgsolutionweb/viasense/releases">versões</a>). Na primeira instalação fora da Play Store, o Android pede para autorizar apps desconhecidos. Com JDK 21 e Android SDK, você também pode compilar o seu.</p>
     <div class="code">
       <pre id="cmd">git clone --recurse-submodules https://github.com/dgsolutionweb/viasense.git
 cd viasense
