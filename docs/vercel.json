@@ -2,8 +2,24 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "scanner.dgsolutionweb.com"
+        }
+      ],
+      "destination": "https://viasense.dgsolutionweb.com/",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "scanner.dgsolutionweb.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "scanner.dgsolutionweb.com"
+        }
+      ],
       "destination": "https://viasense.dgsolutionweb.com/:path*",
       "permanent": false
     }
