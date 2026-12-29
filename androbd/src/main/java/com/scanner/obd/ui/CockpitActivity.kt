@@ -85,12 +85,15 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
 import com.fr3ts0n.ecu.gui.androbd.BleDeviceListActivity
 import com.fr3ts0n.ecu.gui.androbd.BtDeviceListActivity
 import com.fr3ts0n.ecu.gui.androbd.MainActivity
 import com.fr3ts0n.ecu.gui.androbd.SettingsActivity
 import com.scanner.obd.service.MediaSessionBridge
 import com.scanner.obd.service.ObdConnectionService
+import com.scanner.obd.update.AppUpdater
+import com.scanner.obd.update.UpdateState
 import kotlinx.coroutines.delay
 
 class CockpitActivity : ComponentActivity() {
@@ -253,6 +256,7 @@ class CockpitActivity : ComponentActivity() {
                                 }
                                 val electric = state.look == AppLook.ELECTRIC
                                 Column(modifier = Modifier.fillMaxSize()) {
+                                    if (!mapExpanded) UpdateNotice()
                                     Row(
                                         modifier = Modifier.weight(1f).fillMaxWidth()
                                             // the keyboard already covers the dock: do not count its height twice
@@ -369,6 +373,11 @@ class CockpitActivity : ComponentActivity() {
                             }
                         }
                     }
+                }
+
+                val update by AppUpdater.state.collectAsState()
+                LaunchedEffect(update is UpdateState.Ready) {
+                    if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) AppUpdater.installIfWanted(this@CockpitActivity)
                 }
 
                 val chats by MediaSessionBridge.inbox.chats.collectAsState()
@@ -603,11 +612,13 @@ class CockpitActivity : ComponentActivity() {
         super.onStart()
         store.start()
         multimedia.hub.connect()
+        AppUpdater.checkQuietly(this)
     }
 
     override fun onResume() {
         super.onResume()
         hideSystemBars()
+        AppUpdater.onResume(this)
     }
 
     override fun onStop() {
@@ -1563,6 +1574,8 @@ private fun CockpitSettingsDialog(
                             Text("Config. ELM327", color = c.textPrimary, fontSize = 11.sp, maxLines = 1)
                         }
                     }
+
+                    UpdateSetting()
                 }
             }
         }

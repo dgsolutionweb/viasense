@@ -215,6 +215,7 @@ fun ElectricSettings(state: CockpitUiState, actions: SettingsActions, start: Set
                     }
                 }
                 SettingsSection.ADVANCED -> Scrolling(Modifier.fillMaxWidth(), gap = 8) {
+                    UpdateSetting()
                     SwitchLine("Adaptador clone (ELM327 v2.1)", "Evita comandos que travam os adaptadores mais baratos", state.vehicleProfile.cloneCompatMode) {
                         actions.updateProfile(state.vehicleProfile.copy(cloneCompatMode = it))
                     }

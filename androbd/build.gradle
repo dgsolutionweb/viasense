@@ -13,6 +13,15 @@ def keyAliasValue = System.getenv('VIASENSE_KEY_ALIAS') ?: localProps.getPropert
 def keyPasswordValue = System.getenv('VIASENSE_KEY_PASSWORD') ?: localProps.getProperty('viasense.key.password')
 def hasReleaseSigning = keystorePath && keystorePassword && keyAliasValue && keyPasswordValue
 
+// Each beta needs its own number, so that the app can tell a newer one. CI passes the number it is
+// about to publish; a local build counts as the last published one (run `git fetch --tags`).
+def baseVersion = '3.0.2'
+def betaNumber = (System.getenv('VIASENSE_BETA') ?: providers.exec {
+    commandLine 'git', 'tag', '-l', "v${baseVersion}-beta.*"
+    ignoreExitValue = true
+}.standardOutput.asText.get().readLines().collect { it.tokenize('.').last() }
+        .findAll { it.isInteger() }.collect { it.toInteger() }.max() ?: 0) as int
+
 android {
     namespace = 'com.fr3ts0n.ecu.gui.androbd'
     compileSdk 37
@@ -28,8 +37,9 @@ android {
         targetSdkVersion 37
         // Fork identity: distinct from upstream com.fr3ts0n.ecu.gui.androbd
         applicationId 'com.scanner.obd'
-        versionCode 30002
-        versionName 'V3.0.2'
+        versionCode 30002 * 1000 + betaNumber
+        versionName "V${baseVersion}"
+        versionNameSuffix "-beta.${betaNumber}"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 

@@ -45,6 +45,20 @@ jobs:
           fi
           printf '%s' "$VIASENSE_KEYSTORE_BASE64" | base64 --decode > "${{ runner.temp }}/viasense-release.jks"
 
+      - name: Pick the next beta number
+        run: |
+          VERSION=$(sed -nE "s/^def baseVersion = '([^']+)'.*/\1/p" androbd/build.gradle)
+          if [ -z "$VERSION" ]; then
+            echo "baseVersion not found in androbd/build.gradle" >&2
+            exit 1
+          fi
+          BASE="v${VERSION}-beta"
+          LAST_NUM=$(git tag -l "${BASE}.*" | sed -nE "s/^${BASE}\.([0-9]+)$/\1/p" | sort -n | tail -n 1)
+          NEXT_NUM=$(( ${LAST_NUM:-0} + 1 ))
+          echo "VIASENSE_BETA=${NEXT_NUM}" >> "$GITHUB_ENV"
+          echo "TAG=${BASE}.${NEXT_NUM}" >> "$GITHUB_ENV"
+
+      # The app compares its own version with the tag, so the build must know the number
       - name: Build signed release APK
         env:
           VIASENSE_KEYSTORE_PATH: ${{ runner.temp }}/viasense-release.jks
@@ -57,12 +71,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=$(sed -nE "s/.*versionName[[:space:]]+['\"][vV]?([^'\"]+)['\"].*/\1/p" androbd/build.gradle | head -n 1)
-          BASE="v${VERSION}-beta"
-          LAST_NUM=$(git tag -l "${BASE}.*" | sed -nE "s/^${BASE}\.([0-9]+)$/\1/p" | sort -n | tail -n 1)
-          NEXT_NUM=$(( ${LAST_NUM:-0} + 1 ))
-          TAG="${BASE}.${NEXT_NUM}"
-
           cp androbd/build/outputs/apk/release/androbd-release.apk viasense.apk
 
           gh release create "$TAG" viasense.apk \

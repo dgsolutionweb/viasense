@@ -220,7 +220,7 @@ public class BtCommService extends CommService
 	private class BtConnectThread extends Thread
 	{
 		private final BluetoothDevice mmDevice;
-		private BluetoothSocket mmSocket;
+		private volatile BluetoothSocket mmSocket;
 		private final String mSocketType;
 
 		BtConnectThread(BluetoothDevice device, boolean secure)
@@ -309,7 +309,13 @@ public class BtCommService extends CommService
 			{
 				log.log(Level.FINE, e.getMessage());
 				cancel();
-				
+
+				// Cancelled while connecting: a fallback would occupy the adapter's only channel
+				if (!isCurrent())
+				{
+					return;
+				}
+
 				log.log(Level.INFO, "Fallback attempt to create RfComm socket");
 				BluetoothSocket sockFallback;
 				Class<?> clazz = mmDevice.getClass();
@@ -332,19 +338,42 @@ public class BtCommService extends CommService
 				catch (Exception e2)
 				{
 					log.log(Level.SEVERE, e2.getMessage());
-					connectionFailed();
+					if (isCurrent())
+					{
+						connectionFailed();
+					}
+					else
+					{
+						cancel();
+					}
 					return;
 				}
 			}
 
-			// Reset the BtConnectThread because we're done
 			synchronized (BtCommService.this)
 			{
-				mBtConnectThread = null;
-			}
+				// Cancelled just as the connection came up: release the adapter
+				if (!isCurrent())
+				{
+					cancel();
+					return;
+				}
 
-			// Start the connected thread
-			connected(mmSocket, mmDevice, mSocketType);
+				// Reset the BtConnectThread because we're done
+				mBtConnectThread = null;
+
+				// Start the connected thread
+				connected(mmSocket, mmDevice, mSocketType);
+			}
+		}
+
+		/** false once stop() or a newer connect() replaced this attempt */
+		private boolean isCurrent()
+		{
+			synchronized (BtCommService.this)
+			{
+				return mBtConnectThread == this;
+			}
 		}
 
 		synchronized void cancel()
@@ -352,7 +381,10 @@ public class BtCommService extends CommService
 			try
 			{
 				log.log(Level.INFO, "Closing BT socket");
-				mmSocket.close();
+				if (mmSocket != null)
+				{
+					mmSocket.close();
+				}
 			} catch (IOException e)
 			{
 				log.log(Level.SEVERE, e.getMessage());

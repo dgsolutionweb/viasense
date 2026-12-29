@@ -42,11 +42,15 @@ class ObdConnectionService : Service() {
     private var targetName: String = ""
     private var targetIsBle: Boolean = false
     private var targetSecure: Boolean = false
-    private var reconnectAttempt = 0
+    private val link = LinkSupervisor()
     private var userRequestedStop = false
 
-    private val mainHandler = object : Handler(Looper.getMainLooper()) {
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** Receives the reports of a single link; they are dropped once that link is replaced or closed. */
+    private inner class LinkHandler(private val linkId: Int) : Handler(Looper.getMainLooper()) {
         override fun handleMessage(msg: Message) {
+            if (!link.isCurrent(linkId)) return
             when (msg.what) {
                 MainActivity.MESSAGE_STATE_CHANGE -> {
                     when (msg.obj as? CommService.STATE) {
@@ -63,7 +67,8 @@ class ObdConnectionService : Service() {
                         }
 
                         CommService.STATE.CONNECTED -> {
-                            reconnectAttempt = 0
+                            link.onConnected(linkId)
+                            mainHandler.removeCallbacks(reconnectRunnable)
                             _snapshot.value = _snapshot.value.copy(
                                 isConnecting = false,
                                 isConnected = true,
@@ -77,15 +82,15 @@ class ObdConnectionService : Service() {
                         }
 
                         CommService.STATE.OFFLINE, CommService.STATE.NONE -> {
+                            val retryDelayMs = link.onLost(linkId)
+                            stopCurrentComm()
                             _snapshot.value = _snapshot.value.copy(
                                 isConnecting = false,
                                 isConnected = false,
-                                lastMessage = if (userRequestedStop) "Desconectado" else "Conexão perdida",
+                                lastMessage = "Conexão perdida",
                             )
                             updateNotification("OBD desconectado")
-                            if (!userRequestedStop && targetAddress.isNotBlank() && reconnectAttempt < 3) {
-                                scheduleReconnect()
-                            }
+                            if (retryDelayMs != null) scheduleReconnect(retryDelayMs)
                         }
 
                         else -> Unit
@@ -145,7 +150,7 @@ class ObdConnectionService : Service() {
                 val secure = intent.getBooleanExtra(EXTRA_SECURE, false)
                 if (address.isNotBlank()) {
                     userRequestedStop = false
-                    reconnectAttempt = 0
+                    link.resetAttempts()
                     mainHandler.removeCallbacks(reconnectRunnable)
                     connectInternal(address, name, isBle, secure)
                 }
@@ -204,29 +209,32 @@ class ObdConnectionService : Service() {
             .putBoolean(KEY_LAST_IS_BLE, isBle)
             .apply()
 
+        val linkHandler = LinkHandler(link.open())
         val svc = if (isBle) {
-            ObdCommFactory.createBle(this, mainHandler)
+            ObdCommFactory.createBle(this, linkHandler)
         } else {
-            ObdCommFactory.createBluetooth(this, mainHandler)
+            ObdCommFactory.createBluetooth(this, linkHandler)
         }
         commService = svc
         svc?.connect(device, secure)
     }
 
-    private fun scheduleReconnect() {
-        reconnectAttempt++
-        val delayMs = (3_000L * reconnectAttempt).coerceAtMost(12_000L)
+    private fun scheduleReconnect(delayMs: Long) {
         _snapshot.value = _snapshot.value.copy(
-            lastMessage = "Reconectando em ${delayMs / 1000} s (tentativa $reconnectAttempt/3)...",
+            lastMessage = "Reconectando em ${delayMs / 1000} s (tentativa ${link.attemptLabel})...",
         )
         mainHandler.removeCallbacks(reconnectRunnable)
         mainHandler.postDelayed(reconnectRunnable, delayMs)
     }
 
     private fun stopCurrentComm() {
-        try {
-            CommService.elm.goToSleep()
-        } catch (_: Exception) {
+        link.close()
+        // Only when done for good: some adapters do not wake from sleep until unplugged
+        if (userRequestedStop) {
+            try {
+                CommService.elm.goToSleep()
+            } catch (_: Exception) {
+            }
         }
         try {
             commService?.stop()
