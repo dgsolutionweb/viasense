@@ -54,4 +54,12 @@ class LinkSupervisorTest {
         assertFalse(link.onConnected(id))
         assertNull(link.onLost(id))
     }
+
+    @Test
+    fun whileTheAppIsOpenItSlowsDownInsteadOfGivingUp() {
+        repeat(3) { link.onLost(link.open(), persistent = true) }
+        assertEquals(30_000L, link.onLost(link.open(), persistent = true))
+        assertEquals(30_000L, link.onLost(link.open(), persistent = true))
+        assertNull("the app was closed", link.onLost(link.open()))
+    }
 }

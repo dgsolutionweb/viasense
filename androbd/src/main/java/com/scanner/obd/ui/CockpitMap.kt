@@ -52,7 +52,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import org.maplibre.android.MapLibre
 import org.maplibre.android.location.LocationComponentActivationOptions
 import org.maplibre.android.style.layers.BackgroundLayer
 import org.maplibre.android.style.layers.FillExtrusionLayer
@@ -66,8 +65,6 @@ import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 
-private const val STYLE_LIGHT = "https://tiles.openfreemap.org/styles/liberty"
-private const val STYLE_DARK = "https://tiles.openfreemap.org/styles/dark"
 private val MAIN_ROADS = listOf("motorway", "trunk", "primary", "major")
 private const val ROUTE_LINE = "scanner-route"
 private const val ROUTE_OTHERS = "scanner-route-others"
@@ -81,6 +78,7 @@ class MapController(context: Context, lifecycle: Lifecycle) {
     private val appContext = context.applicationContext
     val view: MapView
     private var map: MapLibreMap? = null
+    private var cacheReady = false
     private var styleUrl = ""
     private var wantedStyle = STYLE_DARK
     private var wantedLook = AppLook.CLASSIC
@@ -109,7 +107,10 @@ class MapController(context: Context, lifecycle: Lifecycle) {
     var coveredLeft = 0
 
     init {
-        MapLibre.getInstance(appContext)
+        OfflineMaps.prepare(appContext) {
+            cacheReady = true
+            applyStyle()
+        }
         // texture mode lets the map be clipped by the rounded card it sits in
         view = MapView(context, MapLibreMapOptions.createFromAttributes(context).textureMode(true))
         lifecycle.addObserver(
@@ -165,7 +166,7 @@ class MapController(context: Context, lifecycle: Lifecycle) {
 
     private fun applyStyle() {
         val target = map ?: return
-        if (styleUrl == wantedStyle) return
+        if (!cacheReady || styleUrl == wantedStyle) return
         styleUrl = wantedStyle
         val dark = wantedStyle == STYLE_DARK
         target.setStyle(wantedStyle) {
@@ -386,23 +387,28 @@ fun MapPanel(
         if (trip != null) TripChip(trip, onToggleExpanded, Modifier.align(Alignment.TopStart).padding(12.dp))
 
         // speed over the map, like a navigation screen
-        if (showSpeed) Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(12.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(c.surface.copy(alpha = 0.94f))
-                .padding(horizontal = 18.dp, vertical = 8.dp),
+        Column(
+            Modifier.align(Alignment.BottomStart).padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = state.shownSpeed()?.toString() ?: "--",
-                color = c.textPrimary,
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Bold,
-                style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"),
-            )
-            Text("km/h", color = c.textSecondary, fontSize = 11.sp)
+            state.roadLimitKmh?.let { SpeedSign(it) }
+            if (showSpeed) Column(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(c.surface.copy(alpha = 0.94f))
+                    .padding(horizontal = 18.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = state.shownSpeed()?.toString() ?: "--",
+                    color = speedColor(state),
+                    fontSize = 36.sp,
+                    fontWeight = FontWeight.Bold,
+                    style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"),
+                )
+                Text("km/h", color = c.textSecondary, fontSize = 11.sp)
+            }
         }
 
         if (showButtons) Row(

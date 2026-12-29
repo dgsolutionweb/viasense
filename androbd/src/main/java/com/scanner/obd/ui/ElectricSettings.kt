@@ -165,6 +165,7 @@ fun ElectricSettings(state: CockpitUiState, actions: SettingsActions, start: Set
                     }
                 }
                 SettingsSection.MAP -> Scrolling(Modifier.fillMaxWidth()) {
+                    OfflineMapSetting()
                     Heading("Seu ícone no mapa")
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         MapIcon.entries.forEach { icon ->

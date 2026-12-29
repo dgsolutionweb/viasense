@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.LocalParking
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Navigation
@@ -52,6 +53,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -68,6 +70,10 @@ fun ElectricSearch(trip: TripController, onVoice: () -> Unit, onWaze: (String) -
     var saving by remember { mutableStateOf<String?>(null) }
     var typing by remember { mutableStateOf(false) }
     var recents by remember { mutableStateOf(trip.store.recents()) }
+    var parking by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val parked = remember(parking) { Parking.last(context) }
+    if (parking) ParkingDialog(trip) { parking = false }
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     BackHandler { trip.closeSearch() }
@@ -147,6 +153,9 @@ fun ElectricSearch(trip: TripController, onVoice: () -> Unit, onWaze: (String) -
                                 PlaceLine(icon, name, saved?.let { trip.distanceTo(it) }?.let(::distanceLabel) ?: saved?.detail ?: "Tocar para salvar o endereço") { favourite(key) }
                             }
                         }
+                    }
+                    if (saving == null) item("parking") {
+                        PlaceLine(Icons.Rounded.LocalParking, "Onde estacionei", parked?.let { car -> listOfNotNull(dayAndTime(car.at).replace(" · ", ", "), trip.distanceTo(car.place())?.let(::distanceLabel)).joinToString(", ") } ?: "Tocar para salvar o local") { parking = true }
                     }
                     items(recents) { PlaceLine(Icons.Rounded.History, it.name, detail(trip, it)) { choose(it) } }
                     if (recents.isNotEmpty()) item {

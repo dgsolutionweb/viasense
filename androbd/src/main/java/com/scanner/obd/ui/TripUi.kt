@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.LocalParking
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Merge
 import androidx.compose.material.icons.outlined.MyLocation
@@ -144,6 +145,8 @@ fun TripSearch(trip: TripController, onWaze: (String) -> Unit) {
     val c = CockpitTokens.colors
     var query by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf<String?>(null) }
+    var parking by remember { mutableStateOf(false) }
+    if (parking) ParkingDialog(trip) { parking = false }
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     var typing by remember { mutableStateOf(false) }
@@ -214,6 +217,7 @@ fun TripSearch(trip: TripController, onWaze: (String) -> Unit) {
         ) {
             TextAction("Casa", icon = Icons.Outlined.Home, filled = saving == "home") { favourite("home") }
             TextAction("Trabalho", icon = Icons.Outlined.Work, filled = saving == "work") { favourite("work") }
+            TextAction("Onde estacionei", icon = Icons.Outlined.LocalParking) { parking = true }
             PLACE_CATEGORIES.forEach { (label, tag) ->
                 TextAction(label) {
                     focusManager.clearFocus()

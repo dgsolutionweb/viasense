@@ -1575,6 +1575,7 @@ private fun CockpitSettingsDialog(
                         }
                     }
 
+                    OfflineMapSetting()
                     UpdateSetting()
                 }
             }

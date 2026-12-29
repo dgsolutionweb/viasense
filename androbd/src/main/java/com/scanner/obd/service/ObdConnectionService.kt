@@ -1,5 +1,6 @@
 package com.scanner.obd.service
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -9,6 +10,7 @@ import android.app.Service
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
@@ -82,7 +84,7 @@ class ObdConnectionService : Service() {
                         }
 
                         CommService.STATE.OFFLINE, CommService.STATE.NONE -> {
-                            val retryDelayMs = link.onLost(linkId)
+                            val retryDelayMs = link.onLost(linkId, persistent = keepTrying)
                             stopCurrentComm()
                             _snapshot.value = _snapshot.value.copy(
                                 isConnecting = false,
@@ -329,8 +331,14 @@ class ObdConnectionService : Service() {
         const val EXTRA_IS_BLE = "extra_is_ble"
         const val EXTRA_SECURE = "extra_secure"
 
+        private const val KEY_PAUSED = "auto_connect_paused"
+
         @Volatile
         private var isServiceRunning = false
+
+        /** the app is on screen and wants car data: keep looking for the adapter */
+        @Volatile
+        var keepTrying = false
 
         private val _snapshot = MutableStateFlow(ObdConnectionSnapshot())
         val snapshot: StateFlow<ObdConnectionSnapshot> = _snapshot.asStateFlow()
@@ -338,7 +346,25 @@ class ObdConnectionService : Service() {
         @JvmStatic
         fun isActive(): Boolean = isServiceRunning && (_snapshot.value.isConnected || _snapshot.value.isConnecting)
 
+        /**
+         * Connects to the last adapter when the app opens, unless the user disconnected it on
+         * purpose. Says nothing when something is missing: nobody asked for it.
+         */
+        fun autoConnect(context: Context) {
+            val saved = getLastSavedAdapter(context) ?: return
+            if (isActive() || prefs(context).getBoolean(KEY_PAUSED, false)) return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+            ) return
+            val adapter = (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+            if (adapter?.isEnabled != true) return
+            connect(context, saved.first, saved.second, saved.third)
+        }
+
+        private fun prefs(context: Context) = context.getSharedPreferences(PREFS_OBD, Context.MODE_PRIVATE)
+
         fun connect(context: Context, address: String, name: String, isBle: Boolean, secure: Boolean = false) {
+            prefs(context).edit().putBoolean(KEY_PAUSED, false).apply()
             val intent = Intent(context, ObdConnectionService::class.java).apply {
                 action = ACTION_CONNECT
                 putExtra(EXTRA_ADDRESS, address)
@@ -354,6 +380,7 @@ class ObdConnectionService : Service() {
         }
 
         fun disconnect(context: Context) {
+            prefs(context).edit().putBoolean(KEY_PAUSED, true).apply()
             val intent = Intent(context, ObdConnectionService::class.java).apply {
                 action = ACTION_DISCONNECT
             }
@@ -361,7 +388,7 @@ class ObdConnectionService : Service() {
         }
 
         fun getLastSavedAdapter(context: Context): Triple<String, String, Boolean>? {
-            val prefs = context.getSharedPreferences(PREFS_OBD, Context.MODE_PRIVATE)
+            val prefs = prefs(context)
             val addr = prefs.getString(KEY_LAST_ADDRESS, null) ?: return null
             val name = prefs.getString(KEY_LAST_NAME, addr) ?: addr
             val isBle = prefs.getBoolean(KEY_LAST_IS_BLE, false)

@@ -115,7 +115,7 @@ figcaption{margin-top:12px;font-size:.95rem;color:var(--muted)}
 .pair h3{margin-top:20px}
 .pair p{color:var(--muted);font-size:1.0625rem;margin-top:6px}
 
-.media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;margin-top:48px}
+.media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px}
 .media div{position:relative;padding-top:20px}
 .media div::before{height:2px;background:var(--text)}
 .media p{color:var(--muted);margin-top:8px;font-size:1.0625rem}
@@ -228,7 +228,7 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
       </div>
     </div>
     <p class="reqs">Android 6+ · instalação direta por APK (fora da Play Store) · leitura do motor requer adaptador ELM327 Bluetooth (mapa e mídia funcionam sem adaptador).</p>
-    <p class="status">Em desenvolvimento. A leitura com adaptador dentro de um carro ainda não foi validada.</p>
+    <p class="status">Em desenvolvimento. A leitura com adaptador já funcionou dentro de um carro, mas ainda foi testada em poucos.</p>
 
     <div class="stage">
       <div class="frame">
@@ -268,6 +268,7 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
         <li><h3>Painel que você monta</h3><p>Velocidade, rotação, temperatura, bateria, carga e acelerador. Você escolhe o que cada caixa mostra.</p></li>
         <li><h3>Códigos de falha explicados</h3><p>Leitura e limpeza, com o provável motivo, o <i>freeze frame</i> e os monitores de prontidão.</p></li>
         <li><h3>Alertas e viagens</h3><p>Limites de temperatura e bateria, consumo, autonomia, teste de desempenho e exportação em CSV e PDF.</p></li>
+        <li><h3>Conecta sozinho</h3><p>Ao abrir, o app procura o último adaptador usado e volta a tentar se a conexão cair.</p></li>
         <li><h3>Modo HUD</h3><p>Espelha os números para refletir no para-brisa.</p></li>
       </ul>
       <figure>
@@ -289,7 +290,7 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
       <div>
         <div class="phone trace left"><div class="screen"><img class="base" src="screenshots/navegacao.png" width="2400" height="1080" loading="lazy" alt="Navegação curva a curva com os dados do motor no topo"><img class="color" src="screenshots/navegacao.png" width="2400" height="1080" loading="lazy" alt=""></div></div>
         <h3>Curva a curva</h3>
-        <p>Recalcula quando você sai do caminho e mantém os dados do motor à vista.</p>
+        <p>Recalcula quando você sai do caminho, mostra o limite da via onde ele está cadastrado e mantém os dados do motor à vista.</p>
       </div>
     </div>
   </section>
@@ -346,7 +347,10 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
     <div class="media lines">
       <div><h3>Música e vídeo</h3><p>Arquivos do celular, YouTube, YT Music e Spotify dentro do app.</p></div>
       <div><h3>Telefone e voz</h3><p>Ligações e comandos falados, com botões grandes.</p></div>
+      <div><h3>Mapa sem internet</h3><p>Salve 20 km em volta de você. A busca e novas rotas ainda precisam de conexão.</p></div>
+      <div><h3>Onde estacionei</h3><p>Guarda o local quando o adaptador desconecta com o app aberto, e leva você de volta a pé.</p></div>
       <div><h3>Clima e apps</h3><p>Previsão do lugar onde você está e uma gaveta com os seus aplicativos.</p></div>
+      <div><h3>Atualiza pelo app</h3><p>Quando sai uma versão nova, um botão no próprio app baixa e abre a instalação.</p></div>
     </div>
   </section>
 
@@ -356,13 +360,15 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
     <table>
       <thead><tr><th scope="col">Função</th><th scope="col">Serviço</th><th scope="col">O que é enviado</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Mapa</th><td>OpenFreeMap</td><td>A área do mapa exibida</td></tr>
+        <tr><th scope="row">Mapa</th><td>OpenFreeMap</td><td>A área do mapa exibida ou salva</td></tr>
+        <tr><th scope="row">Limite de velocidade</th><td>Overpass, do OpenStreetMap</td><td>O quadrado de cerca de 2 km onde você está</td></tr>
         <tr><th scope="row">Busca de lugares</th><td>Photon e o geocoder do Android</td><td>O texto digitado e a localização aproximada</td></tr>
         <tr><th scope="row">Rotas</th><td>OSRM, servidor de demonstração</td><td>Origem, paradas e destino</td></tr>
         <tr><th scope="row">Clima</th><td>Open-Meteo</td><td>A localização</td></tr>
         <tr><th scope="row">Comandos e respostas por voz</th><td>Reconhecimento de voz do Google, ou o padrão do aparelho</td><td>O áudio do que você fala, conforme o serviço</td></tr>
         <tr><th scope="row">Resposta de mensagens</th><td>O próprio app de mensagens</td><td>O texto que você confirmou</td></tr>
         <tr><th scope="row">YouTube e Spotify</th><td>Os próprios sites</td><td>O que o site normalmente recebe</td></tr>
+        <tr><th scope="row">Atualização do app</th><td>GitHub</td><td>Só o pedido da versão mais nova</td></tr>
       </tbody>
     </table>
   </section>
@@ -377,7 +383,7 @@ cd viasense
       <button class="btn" id="copy" type="button">Copiar comandos</button>
     </div>
     <ul class="limits">
-      <li>Sem trânsito, radares ou limites de velocidade.</li>
+      <li>Sem trânsito nem radares. O limite de velocidade só aparece nas vias cadastradas no OpenStreetMap e pode estar errado: vale a placa da rua.</li>
       <li>As rotas vêm do OpenStreetMap, que pode errar a mão de uma rua. Respeite sempre a sinalização.</li>
       <li>Configure com o carro parado. Não manuseie o celular dirigindo.</li>
     </ul>

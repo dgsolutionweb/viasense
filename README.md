@@ -46,7 +46,7 @@ O app tem dois visuais, **Clássico** e **Elétrico**, cada um em modo claro e e
 
 ### Scanner do carro (adaptador ELM327)
 
-- Conexão por Bluetooth clássico ou Bluetooth LE
+- Conexão por Bluetooth clássico ou Bluetooth LE, automática ao abrir o app
 - Velocidade, rotação, temperatura, bateria, carga e acelerador, com caixas que você escolhe
 - Leitura e limpeza de códigos de falha, com explicação e *freeze frame*
 - Monitores de prontidão
@@ -61,6 +61,9 @@ O app tem dois visuais, **Clássico** e **Elétrico**, cada um em modo claro e e
 - Mapa em tela cheia, busca de endereços e lugares próximos
 - Rotas alternativas, paradas, Casa e Trabalho
 - Navegação curva a curva com voz e recálculo ao sair do caminho
+- Limite de velocidade da via, onde o OpenStreetMap tem essa informação
+- Mapa sem internet: salva 20 km em volta de você (até 50 MB)
+- Onde estacionei: guarda o local quando o adaptador desconecta com o app aberto
 - Atalhos para Waze e Google Maps
 - Músicas e vídeos do celular, YouTube, YT Music e Spotify
 - Telefone, comandos de voz, clima e gaveta de apps
@@ -81,11 +84,13 @@ O app usa as notificações do celular e o botão de responder delas, por isso p
 
 ## Estado do projeto
 
-Em desenvolvimento. As telas foram testadas em emulador e em celular; a leitura com adaptador dentro de um carro **ainda não foi validada** nesta versão. Relatos são muito bem-vindos.
+Em desenvolvimento. As telas foram testadas em emulador e em celular; a leitura com adaptador já funcionou dentro de um carro, mas **ainda foi testada em poucos**. Relatos são muito bem-vindos.
 
 Limitações conhecidas:
 
-- Sem trânsito, radares ou limites de velocidade.
+- Sem trânsito nem radares.
+- O limite de velocidade só aparece nas vias cadastradas no OpenStreetMap e pode estar errado: vale a placa da rua.
+- Sem internet, só o mapa salvo funciona; a busca e novas rotas precisam de conexão.
 - A navegação e as mensagens foram pensadas para o app aberto na tela.
 - Conversas silenciadas ou com notificações desligadas não aparecem.
 - A busca e as rotas usam servidores públicos gratuitos, com limite de uso e sem garantia.
@@ -115,13 +120,15 @@ O app não tem anúncios nem coleta de estatísticas. Algumas funções enviam d
 
 | Função | Serviço | O que é enviado |
 |---|---|---|
-| Mapa | [OpenFreeMap](https://openfreemap.org) | A área do mapa exibida |
+| Mapa | [OpenFreeMap](https://openfreemap.org) | A área do mapa exibida ou salva |
+| Limite de velocidade | [Overpass](https://overpass-api.de), do OpenStreetMap | O quadrado de cerca de 2 km onde você está |
 | Busca de lugares | [Photon](https://photon.komoot.io) (e o geocoder do Android) | O texto digitado e a localização aproximada |
 | Rotas | [OSRM](https://project-osrm.org) (servidor de demonstração) | Origem, paradas e destino |
 | Clima | [Open-Meteo](https://open-meteo.com) | A localização |
 | Comandos de voz e respostas faladas | Reconhecimento de voz do Google, ou o padrão do aparelho | O áudio do que você fala, conforme o serviço |
 | Resposta de mensagens | O próprio app de mensagens | O texto que você confirmou |
 | YouTube e Spotify | Os próprios sites | O que o site normalmente recebe |
+| Atualização do app | GitHub | Só o pedido da versão mais nova |
 
 As mensagens recebidas ficam só na memória do app: não são gravadas em arquivo nem enviadas a servidores nossos. A leitura em voz alta usa o sintetizador de voz do aparelho.
 

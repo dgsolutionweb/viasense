@@ -214,6 +214,8 @@ data class CockpitUiState(
     val avgConsumptionKmL: Double = 12.8,
     val avgSpeedKmh: Int = 42,
     val maxSpeedKmh: Int = 96,
+    /** limit of the street the car is on, when OpenStreetMap knows it */
+    val roadLimitKmh: Int? = null,
     val maxCoolantSeenC: Int = 92,
     val minBatterySeenV: Float = 12.1f,
     val chartPoints: List<TelemetryPoint> = emptyList(),

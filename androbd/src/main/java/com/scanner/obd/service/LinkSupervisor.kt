@@ -11,7 +11,7 @@ class LinkSupervisor(private val maxAttempts: Int = 3) {
     private var currentId = NONE
     private var attempts = 0
 
-    val attemptLabel: String get() = "$attempts/$maxAttempts"
+    val attemptLabel: String get() = if (attempts > maxAttempts) "$attempts" else "$attempts/$maxAttempts"
 
     /** Start a new link; reports from any earlier one are ignored from now on. */
     fun open(): Int {
@@ -35,16 +35,20 @@ class LinkSupervisor(private val maxAttempts: Int = 3) {
         return true
     }
 
-    /** Ends the link and returns the delay before retrying, or null when no retry is due. */
-    fun onLost(id: Int): Long? {
+    /**
+     * Ends the link and returns the delay before retrying, or null when no retry is due.
+     * With [persistent] it never gives up, only slows down: the car may be off for a while.
+     */
+    fun onLost(id: Int, persistent: Boolean = false): Long? {
         if (!isCurrent(id)) return null
         close()
-        if (attempts >= maxAttempts) return null
+        if (attempts >= maxAttempts && !persistent) return null
         attempts++
-        return 3_000L * attempts
+        return if (attempts > maxAttempts) SLOW_RETRY_MS else 3_000L * attempts
     }
 
     private companion object {
         const val NONE = 0
+        const val SLOW_RETRY_MS = 30_000L
     }
 }

@@ -103,10 +103,16 @@ internal val ELECTRIC_DOCK_HEIGHT = 62.dp
 // ---- small pieces -----------------------------------------------------------
 
 @Composable
-internal fun BigNumber(text: String, size: TextUnit, modifier: Modifier = Modifier, weight: FontWeight = FontWeight.Medium) {
+internal fun BigNumber(
+    text: String,
+    size: TextUnit,
+    modifier: Modifier = Modifier,
+    weight: FontWeight = FontWeight.Medium,
+    color: Color = CockpitTokens.colors.textPrimary,
+) {
     Text(
         text,
-        color = CockpitTokens.colors.textPrimary,
+        color = color,
         fontSize = size,
         lineHeight = size,
         fontWeight = weight,
@@ -418,13 +424,17 @@ fun BoxScope.ElectricMapControls(
     } else if (full && guidance != null) {
         TurnCard(guidance, stopName, message, Modifier.align(Alignment.TopStart).padding(14.dp))
     }
-    if (full || phase != TripPhase.IDLE) {
-        Column(
-            Modifier.align(Alignment.BottomStart).padding(14.dp).padding(bottom = 14.dp).floating().padding(horizontal = 16.dp, vertical = 7.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            BigNumber(state.shownSpeed()?.toString() ?: "--", 42.sp, weight = FontWeight.SemiBold)
-            Text("km/h", color = c.textSecondary, fontSize = 14.sp)
+    Column(
+        Modifier.align(Alignment.BottomStart).padding(14.dp).padding(bottom = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        state.roadLimitKmh?.let { SpeedSign(it, size = 62.dp) }
+        if (full || phase != TripPhase.IDLE) {
+            Column(Modifier.floating().padding(horizontal = 16.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                BigNumber(state.shownSpeed()?.toString() ?: "--", 42.sp, color = speedColor(state), weight = FontWeight.SemiBold)
+                Text("km/h", color = c.textSecondary, fontSize = 14.sp)
+            }
         }
     }
     Column(Modifier.align(Alignment.TopEnd).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.End) {

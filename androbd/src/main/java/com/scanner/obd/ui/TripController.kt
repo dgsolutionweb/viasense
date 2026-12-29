@@ -165,9 +165,11 @@ class TripController(context: Context, private val map: MapController) {
 
     fun distanceTo(place: Place): Double? = here()?.let { place.metresFrom(it.latitude, it.longitude) }
 
-    fun pick(place: Place) {
+    fun position(): Location? = here()
+
+    fun pick(place: Place, keep: Boolean = true) {
         searching?.cancel()
-        store.remember(place)
+        if (keep) store.remember(place)
         stops = when {
             !addingStop || stops.isEmpty() -> listOf(place)
             // on the road a new stop is the next one; while planning it goes before the destination

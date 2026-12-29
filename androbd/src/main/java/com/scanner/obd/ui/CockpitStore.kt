@@ -2,6 +2,7 @@ package com.scanner.obd.ui
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -73,6 +74,8 @@ class CockpitStore(context: Context) {
     private var gpsLat: Double = -23.5505
     private var gpsLon: Double = -46.6333
     private var gpsListening = false
+    private val speedLimits = SpeedLimits(appContext, scope)
+    private var bluetoothOn = true
 
     private val gpsListener = object : LocationListener {
         override fun onLocationChanged(location: Location) {
@@ -80,6 +83,9 @@ class CockpitStore(context: Context) {
             gpsAccuracyM = if (location.hasAccuracy()) location.accuracy else 0f
             gpsLat = location.latitude
             gpsLon = location.longitude
+            LastFix.location = location
+            val limit = if (_state.value.sourceMode == DataSourceMode.REALISTIC_DEMO) null else speedLimits.next(location)
+            if (limit != _state.value.roadLimitKmh) _state.update { it.copy(roadLimitKmh = limit) }
             val spd = if (location.hasSpeed()) (location.speed * 3.6f).roundToInt().coerceIn(0, 260) else 0
             gpsSpeedKmh = if (spd < 3) 0 else spd
 
@@ -110,7 +116,6 @@ class CockpitStore(context: Context) {
     private var liveStartupCaptured = false
 
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.forLanguageTag("pt-BR"))
-    private val sessionFormat = SimpleDateFormat("'Hoje' · HH:mm", Locale.forLanguageTag("pt-BR"))
     private val fileStampFormat = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
 
     private val defaultDemoDtcs = listOf(
@@ -191,21 +196,6 @@ class CockpitStore(context: Context) {
             TelemetryPoint(2050f, 92f),
         )
 
-        val persistedSessions = loadSessions().ifEmpty {
-            listOf(
-                TripSession(
-                    id = 1L,
-                    label = "Hoje · 14:10",
-                    distanceKm = 12.2,
-                    durationMin = 19,
-                    avgConsumptionKmL = 11.9,
-                    maxCoolantC = 91,
-                    minBatteryV = 12.3,
-                    maxSpeedKmh = 78,
-                ),
-            )
-        }
-
         return CockpitUiState(
             sourceMode = sourceMode,
             isConnected = isDemo,
@@ -261,7 +251,7 @@ class CockpitStore(context: Context) {
             maxCoolantSeenC = if (isDemo) 92 else 0,
             minBatterySeenV = if (isDemo) 12.1f else 0f,
             chartPoints = if (isDemo) initialPoints else emptyList(),
-            recentSessions = persistedSessions,
+            recentSessions = loadSessions(),
             autoLaunchBtEnabled = prefs.getBoolean(CarBluetoothReceiver.KEY_AUTO_LAUNCH, false),
             hasMediaAccess = MediaSessionBridge.hasNotificationAccess(appContext),
         )
@@ -270,6 +260,7 @@ class CockpitStore(context: Context) {
     fun start() {
         if (tickerJob?.isActive == true) return
         startGpsTrackingIfPermitted()
+        if (_state.value.sourceMode == DataSourceMode.LIVE_OBD) ObdConnectionService.autoConnect(appContext)
         tickerJob = scope.launch {
             while (isActive) {
                 delay(500L)
@@ -279,6 +270,7 @@ class CockpitStore(context: Context) {
     }
 
     fun stop() {
+        ObdConnectionService.keepTrying = false
         stopGpsTracking()
         tickerJob?.cancel()
         tickerJob = null
@@ -783,7 +775,7 @@ class CockpitStore(context: Context) {
                 listOf(
                     TripSession(
                         id = System.currentTimeMillis(),
-                        label = sessionFormat.format(Date()),
+                        label = dayAndTime(System.currentTimeMillis()),
                         distanceKm = current.tripDistanceKm,
                         durationMin = max(1, current.tripDurationSec / 60),
                         avgConsumptionKmL = current.avgConsumptionKmL,
@@ -1024,8 +1016,37 @@ class CockpitStore(context: Context) {
         }
     }
 
+    /** The adapter loses power with the car: that is the moment, and the place, it was parked. */
+    private fun rememberParking() = scope.launch {
+        var wasConnected = false
+        ObdConnectionService.snapshot.collect { link ->
+            if (wasConnected && !link.isConnected) LastFix.parkedAt()?.let { Parking.save(appContext, it.latitude, it.longitude) }
+            wasConnected = link.isConnected
+        }
+    }
+
+    init {
+        rememberParking()
+    }
+
+    private fun watchConnection() {
+        val live = _state.value.sourceMode == DataSourceMode.LIVE_OBD
+        ObdConnectionService.keepTrying = live
+        if (simTick % 10 != 0) return
+        val on = (appContext.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter?.isEnabled == true
+        if (live && on && !bluetoothOn) ObdConnectionService.autoConnect(appContext)
+        bluetoothOn = on
+    }
+
     private fun tick() {
         simTick++
+        watchConnection()
+        // a tunnel, or no signal: the limit may have changed since
+        val fix = LastFix.location
+        if (_state.value.roadLimitKmh != null && fix != null && SystemClock.elapsedRealtime() - fix.elapsedRealtimeNanos / 1_000_000 > 15_000 && gpsSpeedKmh > 5) {
+            speedLimits.clear()
+            _state.update { it.copy(roadLimitKmh = null) }
+        }
         val nowTime = timeFormat.format(Date())
         val elapsedMin = max(0, ((System.currentTimeMillis() - scanTimestampMs) / 60_000L).toInt())
         val scanLabel = when {
@@ -1608,10 +1629,14 @@ class CockpitStore(context: Context) {
             buildList {
                 for (i in 0 until arr.length()) {
                     val o = arr.getJSONObject(i)
+                    val id = o.optLong("id", i.toLong())
+                    // older versions stored a made-up trip with this number
+                    if (id == 1L) continue
                     add(
                         TripSession(
-                            id = o.optLong("id", i.toLong()),
-                            label = o.optString("label", "Viagem"),
+                            id = id,
+                            // the number is the time it was saved; the text would say "Hoje" for ever
+                            label = if (id > 1_000_000_000_000L) dayAndTime(id) else o.optString("label", "Viagem"),
                             distanceKm = o.optDouble("distanceKm", 0.0),
                             durationMin = o.optInt("durationMin", 1),
                             avgConsumptionKmL = o.optDouble("avgConsumptionKmL", 0.0),
