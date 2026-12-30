@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -78,11 +77,8 @@ fun MessageOverlay(talk: MessageTalk, others: Int, onAnswer: (IncomingMessage) -
 @Composable
 fun MessageCard(talk: MessageTalk, message: IncomingMessage, others: Int, onAnswer: (IncomingMessage) -> Unit) {
     val c = CockpitTokens.colors
-    val electric = LocalAppLook.current == AppLook.ELECTRIC
     val shape = RoundedCornerShape(16.dp)
-    val surface = if (electric) Modifier.floating() else Modifier.shadow(8.dp, shape).clip(shape).background(c.surface).border(1.dp, c.border, shape)
-    // by night the floating surface has the very colour of a plain button
-    val quiet = if (electric && c.isDark) Color(0xFF444D59) else c.surfaceElevated
+    val surface = Modifier.shadow(8.dp, shape).clip(shape).background(c.surface).border(1.dp, c.border, shape)
     Column(
         Modifier.widthIn(max = 480.dp).fillMaxWidth().then(surface)
             // the map underneath must not move when the card is touched
@@ -97,24 +93,24 @@ fun MessageCard(talk: MessageTalk, message: IncomingMessage, others: Int, onAnsw
                 Lines(message)
                 if (talk.phase == TalkPhase.ASKING) Listening(talk.level, talk.heard.ifBlank { "Quer responder? Diga sim ou não" })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (message.canReply) EvButton("Responder", Modifier.weight(1.15f), Icons.Rounded.Mic, filled = true) { onAnswer(message) }
-                    if (talk.phase == null) EvButton("Ouvir", Modifier.weight(1f), Icons.AutoMirrored.Rounded.VolumeUp, background = quiet) { talk.read(message) }
-                    else EvButton("Parar", Modifier.weight(1f), background = quiet, onClick = talk::close)
-                    EvButton("Dispensar", Modifier.weight(1f), background = quiet, onClick = talk::dismiss)
+                    if (message.canReply) BigButton("Responder", Modifier.weight(1.15f), Icons.Rounded.Mic, filled = true) { onAnswer(message) }
+                    if (talk.phase == null) BigButton("Ouvir", Modifier.weight(1f), Icons.AutoMirrored.Rounded.VolumeUp) { talk.read(message) }
+                    else BigButton("Parar", Modifier.weight(1f), onClick = talk::close)
+                    BigButton("Dispensar", Modifier.weight(1f), onClick = talk::dismiss)
                 }
             }
             TalkPhase.DICTATING -> {
                 Title("Resposta para ${message.title}", if (message.group.isEmpty()) message.appName else "Todo o grupo vai receber")
                 Listening(talk.level, talk.heard.ifBlank { "Pode falar" }, big = true)
-                EvButton("Cancelar", Modifier.fillMaxWidth(), background = quiet, onClick = talk::close)
+                BigButton("Cancelar", Modifier.fillMaxWidth(), onClick = talk::close)
             }
             TalkPhase.CONFIRMING -> {
                 Title("Enviar para ${message.title}?", if (message.group.isEmpty()) message.appName else "Todo o grupo vai receber")
                 Body(talk.reply)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EvButton("Enviar", Modifier.weight(1.15f), filled = true, onClick = talk::confirmSend)
-                    EvButton("Repetir", Modifier.weight(1f), background = quiet, onClick = talk::dictate)
-                    EvButton("Cancelar", Modifier.weight(1f), background = quiet, onClick = talk::close)
+                    BigButton("Enviar", Modifier.weight(1.15f), filled = true, onClick = talk::confirmSend)
+                    BigButton("Repetir", Modifier.weight(1f), onClick = talk::dictate)
+                    BigButton("Cancelar", Modifier.weight(1f), onClick = talk::close)
                 }
             }
             TalkPhase.SENT -> {
@@ -125,8 +121,8 @@ fun MessageCard(talk: MessageTalk, message: IncomingMessage, others: Int, onAnsw
                 Title("Nada foi enviado", message.title)
                 Body(talk.problem)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EvButton("Tentar de novo", Modifier.weight(1f), Icons.Rounded.Mic, filled = true) { onAnswer(message) }
-                    EvButton("Fechar", Modifier.weight(1f), background = quiet, onClick = talk::close)
+                    BigButton("Tentar de novo", Modifier.weight(1f), Icons.Rounded.Mic, filled = true) { onAnswer(message) }
+                    BigButton("Fechar", Modifier.weight(1f), onClick = talk::close)
                 }
             }
         }
@@ -167,7 +163,7 @@ private fun Listening(level: Float, text: String, big: Boolean = false) {
                 Modifier.size(if (big) 48.dp else 34.dp).graphicsLayer {
                     scaleX = grown
                     scaleY = grown
-                }.clip(CircleShape).background(ActionBlue.copy(alpha = 0.25f)),
+                }.clip(CircleShape).background(c.accent.copy(alpha = 0.18f)),
             )
             Icon(Icons.Rounded.Mic, null, tint = c.textPrimary, modifier = Modifier.size(if (big) 28.dp else 22.dp))
         }

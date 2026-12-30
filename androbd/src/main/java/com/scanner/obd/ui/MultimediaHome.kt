@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -39,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -246,7 +248,9 @@ private fun MessageOrWeather(state: CockpitUiState, actions: MultimediaActions, 
         accentLeftColor = if (message != null) c.accent else null,
         onClick = if (message != null) actions.speakMessage else null,
     ) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.Center) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
+            // a short card (update notice, large font) shows fewer lines instead of cutting one in half
+            val roomForAir = with(LocalDensity.current) { maxHeight >= 48.sp.toDp() }
             if (message != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
@@ -263,10 +267,11 @@ private fun MessageOrWeather(state: CockpitUiState, actions: MultimediaActions, 
                         Text(
                             if (weather.isLive) "${weather.tempC}°" else "--°",
                             color = c.textPrimary,
-                            fontSize = 34.sp,
+                            fontSize = 32.sp,
+                            lineHeight = 34.sp,
                             fontWeight = FontWeight.Bold,
                         )
-                        if (weather.isLive) Text("Open-Meteo", color = c.textSecondary, fontSize = 9.sp, maxLines = 1)
+                        if (weather.isLive && roomForAir) Text("Open-Meteo", color = c.textSecondary, fontSize = 9.sp, maxLines = 1)
                     }
                     Column {
                         Text(
@@ -285,8 +290,8 @@ private fun MessageOrWeather(state: CockpitUiState, actions: MultimediaActions, 
                             weather.humidityPct?.let { "Umidade $it%" },
                             weather.windKmh?.let { "Vento $it km/h" },
                         ).joinToString(" · ")
-                        if (range.isNotEmpty()) Text(range, color = c.textSecondary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        if (air.isNotEmpty()) Text(air, color = c.textSecondary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        if (range.isNotEmpty()) Text(range, color = c.textSecondary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (air.isNotEmpty() && roomForAir) Text(air, color = c.textSecondary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

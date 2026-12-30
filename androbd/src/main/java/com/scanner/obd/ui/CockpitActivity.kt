@@ -25,10 +25,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -170,7 +168,7 @@ class CockpitActivity : ComponentActivity() {
                 if (multimedia.hub.playback.isPlaying) multimedia.web.pauseAll()
             }
 
-            CockpitTheme(darkTheme = state.isDarkTheme, look = state.look) {
+            CockpitTheme(darkTheme = state.isDarkTheme) {
                 val c = CockpitTokens.colors
 
                 when {
@@ -217,7 +215,7 @@ class CockpitActivity : ComponentActivity() {
                                     )
                                 }
                                 var mapExpanded by rememberSaveable { mutableStateOf(false) }
-                                val mapFullScreen = mapExpanded && selectedTab == CockpitTab.COCKPIT && state.look == AppLook.CLASSIC
+                                val mapFullScreen = mapExpanded && selectedTab == CockpitTab.COCKPIT
                                 BackHandler(enabled = mapExpanded && selectedTab == CockpitTab.COCKPIT) { mapExpanded = false }
                                 SideEffect {
                                     multimedia.onShowMap = {
@@ -254,15 +252,12 @@ class CockpitActivity : ComponentActivity() {
                                     store.startNewTrip()
                                     showToast("Nova viagem salva e reiniciada.")
                                 }
-                                val electric = state.look == AppLook.ELECTRIC
                                 Column(modifier = Modifier.fillMaxSize()) {
                                     if (!mapExpanded) UpdateNotice()
                                     Row(
-                                        modifier = Modifier.weight(1f).fillMaxWidth()
-                                            // the keyboard already covers the dock: do not count its height twice
-                                            .then(if (electric) Modifier.consumeWindowInsets(PaddingValues(bottom = ELECTRIC_DOCK_HEIGHT)) else Modifier),
+                                        modifier = Modifier.weight(1f).fillMaxWidth(),
                                     ) {
-                                        if (!mapFullScreen && !electric) SideDock(
+                                        if (!mapFullScreen) SideDock(
                                             state = state,
                                             selectedTab = selectedTab,
                                             onSelect = { selectedTab = it },
@@ -271,15 +266,7 @@ class CockpitActivity : ComponentActivity() {
 
                                         Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                                             when (selectedTab) {
-                                                CockpitTab.COCKPIT -> if (electric) ElectricHomeScreen(
-                                                    state = state,
-                                                    map = multimedia.map,
-                                                    trip = multimedia.trip,
-                                                    actions = actions,
-                                                    onOpenQuickPanel = { showQuickPanel = true },
-                                                    expanded = mapExpanded,
-                                                    onToggleMap = { mapExpanded = !mapExpanded },
-                                                ) else MultimediaHomeScreen(
+                                                CockpitTab.COCKPIT -> MultimediaHomeScreen(
                                                     state = state,
                                                     map = multimedia.map,
                                                     hub = multimedia.hub,
@@ -290,28 +277,14 @@ class CockpitActivity : ComponentActivity() {
                                                     actions = actions,
                                                 )
 
-                                                CockpitTab.PANEL -> if (electric) ElectricCarScreen(
-                                                    state = state,
-                                                    onSelect = { selectedTab = it },
-                                                    onOpenPerformance = { showPerformance = true },
-                                                    onToggleHud = { store.toggleHudMirror() },
-                                                    onOpenAlerts = { showAlertsDialog = true },
-                                                ) else LivePanelScreen(
+                                                CockpitTab.PANEL -> LivePanelScreen(
                                                     state = state,
                                                     onOpenPerformance = { showPerformance = true },
                                                     onToggleHud = { store.toggleHudMirror() },
                                                     onOpenAlerts = { showAlertsDialog = true },
                                                 )
 
-                                                CockpitTab.SCANNER -> if (electric) ElectricFaultsScreen(
-                                                    state = state,
-                                                    onSelect = { selectedTab = it },
-                                                    onScanCodes = scanCodes,
-                                                    onExportCsv = { shareIntent(store.exportCsvIntent("Diagnóstico")) },
-                                                    onExportPdf = { shareIntent(store.exportPdfIntent("Diagnóstico")) },
-                                                    onRequestClearCodes = { showClearConfirm = true },
-                                                    onOpenFreezeFrame = { freezeFrameDtc = it },
-                                                ) else ScannerScreen(
+                                                CockpitTab.SCANNER -> ScannerScreen(
                                                     state = state,
                                                     onScanCodes = scanCodes,
                                                     onExportCsv = { shareIntent(store.exportCsvIntent("Diagnóstico")) },
@@ -339,13 +312,7 @@ class CockpitActivity : ComponentActivity() {
 
                                                 CockpitTab.PHONE -> PhoneScreen(onDial = multimedia::dial)
 
-                                                CockpitTab.TRIP -> if (electric) ElectricTripScreen(
-                                                    state = state,
-                                                    onSelect = { selectedTab = it },
-                                                    onToggleRecord = toggleRecord,
-                                                    onNewTrip = newTrip,
-                                                    onExportCsv = { shareIntent(store.exportCsvIntent("Viagem")) },
-                                                ) else TripScreen(
+                                                CockpitTab.TRIP -> TripScreen(
                                                     state = state,
                                                     onToggleRecord = toggleRecord,
                                                     onNewTrip = newTrip,
@@ -362,13 +329,6 @@ class CockpitActivity : ComponentActivity() {
                                             }
                                         }
                                     }
-                                    if (electric) ElectricDock(
-                                        state = state,
-                                        playing = nowPlaying(state, multimedia.hub, multimedia.web, actions),
-                                        selected = selectedTab,
-                                        onSelect = { selectedTab = it },
-                                        onAuthorizeMedia = actions.authorizeMedia,
-                                    )
                                 }
                             }
                         }
@@ -479,13 +439,7 @@ class CockpitActivity : ComponentActivity() {
                             }
                         },
                         onSelectTheme = { store.setThemePreference(it) },
-                        onSelectLook = { store.setLook(it) },
                         onToggleReadMessages = multimedia::setReadMessages,
-                        onOpenAlerts = {
-                            showSettingsDialog = false
-                            showAlertsDialog = true
-                        },
-                        onSelectPaint = { store.setCarPaint(it) },
                         onSelectMarker = { icon, color -> store.setMapMarker(icon, color) },
                         onToggleAutoLaunch = { store.setAutoLaunchBt(it) },
                         onUpdateProfile = { store.updateVehicleProfile(it) },
@@ -780,13 +734,6 @@ private fun QuickControlPanelDialog(
     onOpenAlerts: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    if (state.look == AppLook.ELECTRIC) {
-        ElectricQuickPanel(
-            state, initialVolume, initialBrightness, onDismiss, onVolumeChange, onBrightnessChange,
-            onToggleTheme, onEnterPip, onToggleHud, onOpenVoice, onOpenAlerts, onOpenSettings,
-        )
-        return
-    }
     val c = CockpitTokens.colors
     var volume by remember { mutableFloatStateOf(initialVolume) }
     var brightness by remember { mutableFloatStateOf(initialBrightness) }
@@ -1291,43 +1238,14 @@ private fun CockpitSettingsDialog(
     onDisconnect: () -> Unit,
     onTestAdapter: () -> Unit,
     onSelectTheme: (ThemePreference) -> Unit,
-    onSelectLook: (AppLook) -> Unit,
-    onSelectPaint: (CarPaint) -> Unit,
     onSelectMarker: (MapIcon, MapIconColor) -> Unit,
     onToggleAutoLaunch: (Boolean) -> Unit,
     onUpdateProfile: (VehicleProfile) -> Unit,
     onOpenMediaAccess: () -> Unit,
     onOpenClassicAndrObd: () -> Unit,
     onOpenObdPreferences: () -> Unit,
-    onOpenAlerts: () -> Unit,
     onToggleReadMessages: (Boolean) -> Unit,
 ) {
-    if (state.look == AppLook.ELECTRIC) {
-        ElectricSettingsDialog(
-            state,
-            SettingsActions(
-                dismiss = onDismiss,
-                selectSource = onSelectSource,
-                connectBluetooth = onConnectBluetooth,
-                connectBle = onConnectBle,
-                reconnectLast = onReconnectLast,
-                disconnect = onDisconnect,
-                testAdapter = onTestAdapter,
-                selectTheme = onSelectTheme,
-                selectLook = onSelectLook,
-                selectPaint = onSelectPaint,
-                selectMarker = onSelectMarker,
-                toggleAutoLaunch = onToggleAutoLaunch,
-                updateProfile = onUpdateProfile,
-                openClassicAndrObd = onOpenClassicAndrObd,
-                openObdPreferences = onOpenObdPreferences,
-                openAlerts = onOpenAlerts,
-                toggleReadMessages = onToggleReadMessages,
-                openNotificationAccess = onOpenMediaAccess,
-            ),
-        )
-        return
-    }
     val c = CockpitTokens.colors
     val scroll = rememberScrollState()
     Dialog(
@@ -1482,20 +1400,6 @@ private fun CockpitSettingsDialog(
 
                     DisplacementSetting(state.vehicleProfile, onUpdateProfile)
 
-                    Text("Visual do app", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        AppLook.entries.forEach { look ->
-                            val selected = state.look == look
-                            OutlinedButton(
-                                onClick = { onSelectLook(look) },
-                                border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) c.accent else c.border),
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(look.label, color = if (selected) c.accent else c.textPrimary, fontSize = 12.sp, maxLines = 1)
-                            }
-                        }
-                    }
-
                     Text("Tema", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1548,11 +1452,14 @@ private fun CockpitSettingsDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Ler mensagens ao chegar", color = c.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                            Text("Em voz alta, e pergunta se quer responder", color = c.textSecondary, fontSize = 10.sp)
+                            Text(if (state.hasMediaAccess) "Em voz alta, e pergunta se quer responder" else "Precisa do acesso às notificações", color = c.textSecondary, fontSize = 10.sp)
                         }
                         Switch(
                             checked = state.readMessages,
-                            onCheckedChange = onToggleReadMessages,
+                            onCheckedChange = {
+                                onToggleReadMessages(it)
+                                if (it && !state.hasMediaAccess) onOpenMediaAccess()
+                            },
                             colors = SwitchDefaults.colors(checkedThumbColor = c.onAccent, checkedTrackColor = c.accent),
                         )
                     }

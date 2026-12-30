@@ -8,7 +8,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +26,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -135,13 +133,6 @@ fun MediaHubScreen(
                 onAuthorizeMedia = onAuthorizeMedia,
             )
         }
-    }
-    if (LocalAppLook.current == AppLook.ELECTRIC) {
-        Column(Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 12.dp)) {
-            EvTabs(MediaSource.entries.map { it to it.label }, source, Modifier.horizontalScroll(rememberScrollState()), onSelect = onSelectSource)
-            Box(Modifier.weight(1f).fillMaxWidth().padding(top = 10.dp)) { content() }
-        }
-        return
     }
     Row(modifier = Modifier.fillMaxSize().padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(
@@ -361,9 +352,8 @@ private fun MusicLibrary(hub: PlayerHub) = PermissionGate(
         val list = songs
         if (!playback.hasTrack && !list.isNullOrEmpty()) hub.play(list, 0) else hub.toggle()
     }
-    val electric = LocalAppLook.current == AppLook.ELECTRIC
-    Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(if (electric) 30.dp else 10.dp)) {
-        if (electric) ElectricPlayer(playback, hub, start, Modifier.weight(1f)) else CockpitCard(modifier = Modifier.weight(0.44f).fillMaxHeight()) {
+    Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        CockpitCard(modifier = Modifier.weight(0.44f).fillMaxHeight()) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -392,17 +382,13 @@ private fun MusicLibrary(hub: PlayerHub) = PermissionGate(
         }
 
         val list = songs
-        Box(modifier = Modifier.weight(if (electric) 1f else 0.56f).fillMaxHeight()) {
+        Box(modifier = Modifier.weight(0.56f).fillMaxHeight()) {
             when {
                 list == null -> CenterNote("Lendo músicas...")
-                list.isEmpty() -> CenterNote("Nenhuma música no aparelho.\nUse YouTube, YT Music ou Spotify ${if (electric) "acima" else "ao lado"}.")
-                else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(if (electric) 0.dp else 6.dp)) {
+                list.isEmpty() -> CenterNote("Nenhuma música no aparelho.\nUse YouTube, YT Music ou Spotify ao lado.")
+                else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     itemsIndexed(list, key = { _, t -> t.id }) { index, track ->
                         val current = playback.uri == track.uri
-                        if (electric) {
-                            TrackLine(track, current) { hub.play(list, index) }
-                            return@itemsIndexed
-                        }
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -425,44 +411,6 @@ private fun MusicLibrary(hub: PlayerHub) = PermissionGate(
                 }
             }
         }
-    }
-}
-
-/** The song in large type, with bare controls big enough to hit without looking twice. */
-@Composable
-private fun ElectricPlayer(playback: LocalPlayback, hub: PlayerHub, onToggle: () -> Unit, modifier: Modifier) {
-    val c = CockpitTokens.colors
-    Column(modifier.fillMaxHeight().padding(start = 16.dp, bottom = 12.dp)) {
-        Text(
-            playback.title.ifBlank { "Nada tocando" },
-            color = c.textPrimary, fontSize = 36.sp, lineHeight = 40.sp, letterSpacing = (-0.8).sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
-        Text(playback.artist, color = c.textSecondary, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-        Spacer(Modifier.weight(1f))
-        SeekBar(playback, hub)
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            RoundControl(Icons.Rounded.Shuffle, "Aleatório", 52, Color.Transparent, if (playback.shuffle) c.accent else c.textSecondary, hub::toggleShuffle)
-            TransportRow(playback.isPlaying, hub::previous, onToggle, hub::next)
-            Spacer(Modifier.size(52.dp))
-        }
-    }
-}
-
-@Composable
-private fun TrackLine(track: LocalMedia, current: Boolean, onClick: () -> Unit) {
-    val c = CockpitTokens.colors
-    Row(
-        Modifier.fillMaxWidth().height(63.dp).pressable(onClick = onClick)
-            .clip(RoundedCornerShape(10.dp)).background(if (current) c.surface else Color.Transparent)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(track.title, color = if (current) c.accent else c.textPrimary, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(track.artist, color = c.textSecondary, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Text(formatSeconds((track.durationMs / 1000).toInt()), color = c.textSecondary, fontSize = 15.sp)
     }
 }
 
@@ -497,14 +445,6 @@ fun TransportRow(
     onShuffle: (() -> Unit)? = null,
 ) {
     val c = CockpitTokens.colors
-    if (LocalAppLook.current == AppLook.ELECTRIC && onShuffle == null) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            EvIconButton(Icons.Rounded.SkipPrevious, "Anterior", Modifier.size(60.dp), 46.dp, onPrevious)
-            EvIconButton(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) "Pausar" else "Tocar", Modifier.size(76.dp), 72.dp, onToggle)
-            EvIconButton(Icons.Rounded.SkipNext, "Próxima", Modifier.size(60.dp), 46.dp, onNext)
-        }
-        return
-    }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         RoundControl(Icons.Outlined.SkipPrevious, "Anterior", 48, c.surfaceElevated, c.textPrimary, onPrevious)
         RoundControl(
@@ -564,7 +504,7 @@ private fun VideoLibrary(moving: Boolean, onStartVideo: () -> Unit) = Permission
         val list = videos
         when {
             list == null -> CenterNote("Lendo vídeos...")
-            list.isEmpty() -> CenterNote("Nenhum vídeo no aparelho.\nUse o YouTube ${if (LocalAppLook.current == AppLook.ELECTRIC) "acima" else "ao lado"}.")
+            list.isEmpty() -> CenterNote("Nenhum vídeo no aparelho.\nUse o YouTube ao lado.")
             else -> LazyVerticalGrid(
                 columns = GridCells.Adaptive(180.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

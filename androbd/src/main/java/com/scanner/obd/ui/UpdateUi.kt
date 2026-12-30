@@ -74,12 +74,12 @@ fun UpdateNotice() {
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
             UpdateButton(update)
-            EvIconButton(Icons.Rounded.Close, "Agora não", size = 22.dp) { dismissed = tag }
+            BigIconButton(Icons.Rounded.Close, "Agora não", size = 22.dp) { dismissed = tag }
         }
     }
 }
 
-/** Installed version and the update button, for the settings of both looks. */
+/** Installed version and the update button, for the settings. */
 @Composable
 fun UpdateSetting(modifier: Modifier = Modifier) {
     val update by AppUpdater.state.collectAsState()

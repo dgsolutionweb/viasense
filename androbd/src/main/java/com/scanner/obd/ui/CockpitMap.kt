@@ -30,7 +30,6 @@ import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
-import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
@@ -54,8 +53,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import org.maplibre.android.location.LocationComponentActivationOptions
 import org.maplibre.android.style.layers.BackgroundLayer
-import org.maplibre.android.style.layers.FillExtrusionLayer
-import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.location.OnCameraTrackingChangedListener
 import org.maplibre.android.location.engine.LocationEngineDefault
 import org.maplibre.android.location.modes.CameraMode
@@ -81,7 +78,6 @@ class MapController(context: Context, lifecycle: Lifecycle) {
     private var cacheReady = false
     private var styleUrl = ""
     private var wantedStyle = STYLE_DARK
-    private var wantedLook = AppLook.CLASSIC
 
     /** false once the user drags the map away from the current position */
     var following by mutableStateOf(true)
@@ -139,11 +135,8 @@ class MapController(context: Context, lifecycle: Lifecycle) {
         }
     }
 
-    fun setDark(dark: Boolean, look: AppLook = AppLook.CLASSIC) {
+    fun setDark(dark: Boolean) {
         wantedStyle = if (dark) STYLE_DARK else STYLE_LIGHT
-        // same tiles, other colours: the style has to be loaded again
-        if (look != wantedLook) styleUrl = ""
-        wantedLook = look
         applyStyle()
     }
 
@@ -170,7 +163,7 @@ class MapController(context: Context, lifecycle: Lifecycle) {
         styleUrl = wantedStyle
         val dark = wantedStyle == STYLE_DARK
         target.setStyle(wantedStyle) {
-            if (wantedLook == AppLook.ELECTRIC) paintElectric(it, dark) else if (dark) liftStreets(it)
+            if (dark) liftStreets(it)
             showLocation(it)
             drawTrip()
         }
@@ -260,42 +253,6 @@ class MapController(context: Context, lifecycle: Lifecycle) {
                 layer is BackgroundLayer -> layer.setProperties(PropertyFactory.backgroundColor("#141517"))
                 layer is LineLayer && layer.sourceLayer == "transportation" && !layer.id.contains("casing") ->
                     layer.setProperties(PropertyFactory.lineColor(if (MAIN_ROADS.any { layer.id.contains(it) }) "#55585E" else "#393B40"))
-            }
-        }
-    }
-
-    /** Greys for the city and one colour for the route, by night and by day. */
-    private fun paintElectric(style: Style, dark: Boolean) {
-        val ground = if (dark) "#14171C" else "#ECEEF0"
-        val main = if (dark) "#5A6676" else "#FFFFFF"
-        val minor = if (dark) "#363E49" else "#FFFFFF"
-        val casing = if (dark) "#0F1216" else "#D3D7DC"
-        val water = if (dark) "#12263A" else "#BCD3E4"
-        val green = if (dark) "#17231F" else "#D9E5D8"
-        val building = if (dark) "#1E2229" else "#E1E4E7"
-        style.layers.forEach { layer ->
-            when (layer) {
-                is BackgroundLayer -> layer.setProperties(PropertyFactory.backgroundColor(ground))
-                is LineLayer -> if (layer.sourceLayer == "transportation") {
-                    val color = when {
-                        layer.id.contains("casing") -> casing
-                        MAIN_ROADS.any { layer.id.contains(it) } -> main
-                        else -> minor
-                    }
-                    layer.setProperties(PropertyFactory.lineColor(color))
-                }
-                is FillLayer -> when (layer.sourceLayer) {
-                    "water" -> layer.setProperties(PropertyFactory.fillColor(water))
-                    "park", "landcover" -> layer.setProperties(PropertyFactory.fillColor(green))
-                    "landuse" -> layer.setProperties(PropertyFactory.fillColor(ground))
-                    "building" -> layer.setProperties(PropertyFactory.fillColor(building))
-                }
-                is FillExtrusionLayer -> layer.setProperties(PropertyFactory.fillExtrusionColor(building))
-                // the dark style writes the names in dark grey, unreadable from the driver's seat
-                is SymbolLayer -> {
-                    if (dark) layer.setProperties(PropertyFactory.textColor("#B4BECA"), PropertyFactory.textHaloColor(ground), PropertyFactory.textHaloWidth(1.6f))
-                    if (layer.sourceLayer == "transportation_name") layer.setProperties(PropertyFactory.textSize(14f))
-                }
             }
         }
     }

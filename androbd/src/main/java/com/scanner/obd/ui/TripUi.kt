@@ -320,13 +320,10 @@ fun TripPreview(trip: TripController, onWaze: () -> Unit, onMaps: () -> Unit, mo
                         style = tabular,
                     )
                     val kind = routeKindLabel(route.seconds, route.metres, allRoutes, "Alternativa")
-                    Text(
-                        "$kind · chegada ${arrival(route.seconds)}" + if (route.via.isBlank()) "" else "\nvia ${route.via}",
-                        color = if (kind != "Alternativa") c.textPrimary else c.textSecondary,
-                        fontSize = 11.sp,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    val color = if (kind != "Alternativa") c.textPrimary else c.textSecondary
+                    Text("$kind · chegada ${arrival(route.seconds)}", color = color, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // two long road names need two lines
+                    if (route.via.isNotBlank()) Text("via ${route.via}", color = color, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
 

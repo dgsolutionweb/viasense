@@ -75,7 +75,7 @@ fun ParkingDialog(trip: TripController, onDismiss: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Onde estacionei", color = c.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                EvIconButton(Icons.Rounded.Close, "Fechar", size = 22.dp, onClick = onDismiss)
+                BigIconButton(Icons.Rounded.Close, "Fechar", size = 22.dp, onClick = onDismiss)
             }
             val saved = car
             Text(
@@ -85,7 +85,7 @@ fun ParkingDialog(trip: TripController, onDismiss: () -> Unit) {
             )
             if (saved != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AccentButton("Voltar a pé", Modifier.weight(1f)) { walkTo(context, saved) }
-                EvButton("Ver no mapa", Modifier.weight(1f)) {
+                BigButton("Ver no mapa", Modifier.weight(1f)) {
                     onDismiss()
                     trip.pick(saved.place(), keep = false)
                 }
@@ -100,7 +100,7 @@ fun ParkingDialog(trip: TripController, onDismiss: () -> Unit) {
                 }
             }
             if (saved == null) AccentButton("Salvar este local", Modifier.fillMaxWidth(), onClick = save)
-            else EvButton("Estacionei aqui agora", Modifier.fillMaxWidth(), onClick = save)
+            else BigButton("Estacionei aqui agora", Modifier.fillMaxWidth(), onClick = save)
         }
     }
 }

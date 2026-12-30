@@ -211,9 +211,7 @@ class CockpitStore(context: Context) {
             },
             themePreference = themePref,
             isDarkTheme = isDark,
-            look = AppLook.fromName(prefs.getString("app_look", null)),
             readMessages = prefs.getBoolean("read_messages", false),
-            carPaint = CarPaint.fromName(prefs.getString("car_paint", null)),
             mapIcon = MapIcon.fromName(prefs.getString("map_icon", null)),
             mapIconColor = MapIconColor.fromName(prefs.getString("map_icon_color", null)),
             vehicleProfile = profile,
@@ -442,16 +440,6 @@ class CockpitStore(context: Context) {
     fun setMapMarker(icon: MapIcon, color: MapIconColor) {
         prefs.edit().putString("map_icon", icon.name).putString("map_icon_color", color.name).apply()
         _state.update { it.copy(mapIcon = icon, mapIconColor = color) }
-    }
-
-    fun setLook(look: AppLook) {
-        prefs.edit().putString("app_look", look.name).apply()
-        _state.update { it.copy(look = look) }
-    }
-
-    fun setCarPaint(paint: CarPaint) {
-        prefs.edit().putString("car_paint", paint.name).apply()
-        _state.update { it.copy(carPaint = paint) }
     }
 
     fun toggleHudMirror() {

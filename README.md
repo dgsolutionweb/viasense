@@ -20,25 +20,17 @@
 
 ## Telas
 
-O app tem dois visuais, **Clássico** e **Elétrico**, cada um em modo claro e escuro. A troca fica nas configurações.
+Todas as telas têm modo claro e escuro.
 
-### Elétrico
-
-![Tela inicial do visual Elétrico](docs/screenshots/eletrico-inicio.png)
-
-| Carro | Falhas |
-|---|---|
-| ![Carro](docs/screenshots/eletrico-carro.png) | ![Falhas](docs/screenshots/eletrico-falhas.png) |
-| **Navegação** | **Mensagem recebida** |
-| ![Navegação](docs/screenshots/eletrico-navegacao.png) | ![Mensagem](docs/screenshots/eletrico-mensagem.png) |
-
-### Clássico
+![Tela inicial](docs/screenshots/inicio.png)
 
 | Painel | Diagnóstico |
 |---|---|
 | ![Painel](docs/screenshots/painel.png) | ![Diagnóstico](docs/screenshots/diagnostico.png) |
 | **Escolha de rota** | **Navegação** |
 | ![Rotas](docs/screenshots/rotas.png) | ![Navegação](docs/screenshots/navegacao.png) |
+| **Modo claro** | **Mensagem recebida** |
+| ![Painel no modo claro](docs/screenshots/painel-claro.png) | ![Mensagem](docs/screenshots/mensagem.png) |
 
 ![Estatísticas da viagem](docs/screenshots/viagem.png)
 
@@ -78,8 +70,7 @@ O app usa as notificações do celular e o botão de responder delas, por isso p
 
 ### Aparência
 
-- Visual Clássico ou Elétrico, claro, escuro ou automático
-- Cor do carro no visual Elétrico, com a área da falha destacada no desenho
+- Modo claro, escuro ou automático
 - Ícone e cor da sua posição no mapa
 
 ## Estado do projeto
@@ -138,13 +129,11 @@ Configure tudo com o carro parado. Não manuseie o celular dirigindo. Limpar có
 
 ## Créditos e licença
 
-O Viasense é um **fork do [AndrOBD](https://github.com/fr3ts0n/AndrOBD)**, de fr3ts0n e colaboradores, que fornece a base de comunicação OBD2. Modificações a partir de dezembro de 2026: interface nova em Jetpack Compose, modo multimídia, mapa e navegação, painel configurável, visual Elétrico, resposta de mensagens por voz, nome, ícone e identidade próprios. Até dezembro de 2026 o app se chamava Scanner OBD.
+O Viasense é um **fork do [AndrOBD](https://github.com/fr3ts0n/AndrOBD)**, de fr3ts0n e colaboradores, que fornece a base de comunicação OBD2. Modificações a partir de dezembro de 2026: interface nova em Jetpack Compose, modo multimídia, mapa e navegação, painel configurável, resposta de mensagens por voz, nome, ícone e identidade próprios. Até dezembro de 2026 o app se chamava Scanner OBD.
 
 Distribuído sob a [GNU GPL v3.0](LICENSE).
 
 Também usa [MapLibre Native](https://github.com/maplibre/maplibre-native), [AndroidX Media3](https://github.com/androidx/media), [usb-serial-for-android](https://github.com/mik3y/usb-serial-for-android) e [SpeedView](https://github.com/anastr/SpeedView). Dados de mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright). Dados de clima por Open-Meteo (CC BY 4.0).
-
-No visual Elétrico, o carro foi renderizado a partir do modelo 3D [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), de Eric Chadwick / Darmstadt Graphics Group GmbH ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), com cores alteradas e logotipos removidos. A fonte é a [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), sob a [SIL Open Font License](docs/licencas/HankenGrotesk-OFL.txt).
 
 WhatsApp, Telegram, Messenger, Signal, YouTube, Spotify, Waze e Google Maps são marcas de seus donos. Este projeto não tem vínculo com eles.
 

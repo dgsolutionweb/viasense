@@ -57,7 +57,7 @@ fun speedColor(state: CockpitUiState): Color {
     return if ((state.shownSpeed() ?: 0) > limit) c.red else c.textPrimary
 }
 
-/** Main action in the colours of whichever look is on. */
+/** The main action of a dialog or setting. */
 @Composable
 fun AccentButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = CockpitTokens.colors
@@ -69,7 +69,7 @@ fun AccentButton(label: String, modifier: Modifier = Modifier, onClick: () -> Un
     }
 }
 
-/** Saving the map around the car, for the settings of both looks. */
+/** Saving the map around the car, for the settings. */
 @Composable
 fun OfflineMapSetting(modifier: Modifier = Modifier) {
     val c = CockpitTokens.colors
@@ -94,9 +94,9 @@ fun OfflineMapSetting(modifier: Modifier = Modifier) {
             }
             if (offline.percent != null) {
                 Text("${offline.percent}%", color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, style = TextStyle(fontFeatureSettings = "tnum"))
-                EvButton("Cancelar") { OfflineMaps.cancel(context) }
+                BigButton("Cancelar") { OfflineMaps.cancel(context) }
             } else {
-                if (offline.areas > 0) EvButton("Apagar", tint = c.red) { OfflineMaps.deleteAll(context) }
+                if (offline.areas > 0) BigButton("Apagar", tint = c.red) { OfflineMaps.deleteAll(context) }
                 AccentButton("Salvar") {
                     val here = LastFix.freshOrKnown(context)
                     noPosition = here == null

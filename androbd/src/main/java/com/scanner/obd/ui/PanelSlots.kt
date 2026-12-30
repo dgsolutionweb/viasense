@@ -44,7 +44,7 @@ private fun Stepper(label: String, onStep: (Int) -> Unit) {
 
 /** The four boxes beside the gauges. Tapping one chooses what it shows. */
 @Composable
-fun PanelSlots(state: CockpitUiState, modifier: Modifier = Modifier, asList: Boolean = false) {
+fun PanelSlots(state: CockpitUiState, modifier: Modifier = Modifier) {
     val c = CockpitTokens.colors
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("panel", Context.MODE_PRIVATE) }
@@ -55,17 +55,7 @@ fun PanelSlots(state: CockpitUiState, modifier: Modifier = Modifier, asList: Boo
     var priceCents by remember { mutableIntStateOf(prefs.getInt("price_cents", 600)) }
     var editing by remember { mutableStateOf<Int?>(null) }
 
-    if (asList) Column(modifier) {
-        slots.forEachIndexed { index, id ->
-            val metric = panelMetric(id, state, tankLiters, priceCents / 100.0)
-            val color = when {
-                metric.id == "coolant" && state.coolantC >= state.thresholds.maxCoolantC -> c.red
-                metric.id == "battery" && state.batteryV > 0 && state.batteryV < state.thresholds.minBatteryV -> c.amber
-                else -> c.textPrimary
-            }
-            ReadingRow(metric, color, Modifier.weight(1f)) { editing = index }
-        }
-    } else Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for (row in 0..1) {
             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (column in 0..1) {
