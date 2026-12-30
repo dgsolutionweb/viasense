@@ -38,7 +38,8 @@ import java.util.logging.Logger;
 public class StreamHandler implements TelegramWriter, Runnable
 {
 	private static final Logger log = Logger.getLogger("stream");
-	private InputStream in;
+	/** current input, null when stopped: a receiver only lives as long as its own input is current */
+	private volatile InputStream in;
 	private BufferedWriter out;
 	
 	private TelegramListener messageHandler;
@@ -72,6 +73,15 @@ public class StreamHandler implements TelegramWriter, Runnable
 		/* Output uses BufferedWriter with buffer size 1 byte to trigger
 		   flushing on every outgoing byte [$Fix #AndrOBD-27] */
 		out = new BufferedWriter(new OutputStreamWriter(outStream), 1);
+	}
+	
+	/**
+	 * End the receiver. Closing the stream is not enough: a closed Bluetooth socket may keep
+	 * answering that there is nothing to read, and the loop would never end.
+	 */
+	public void stop()
+	{
+		in = null;
 	}
 	
 	/* (non-Javadoc)
@@ -169,19 +179,20 @@ public class StreamHandler implements TelegramWriter, Runnable
 	public void run()
 	{
 		int chr;
+		final InputStream source = in;
 		log.info("RX Thread started");
 		try
 		{
-			// loop until stream closed / invalid
-			while (true)
+			// loop until stream closed / invalid, stopped or replaced by a newer one
+			while (source != null && source == in)
 			{
 				// if no data available, then wait for it
-				if (in.available() > 0)
+				if (source.available() > 0)
 				{
 					// otherwise read- and process ...
 					
 					// Is end of stream reached?
-					if ((chr = in.read()) >= 0)
+					if ((chr = source.read()) >= 0)
 					{
 						// process incoming data
 						processRxChar(chr);

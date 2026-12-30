@@ -64,7 +64,8 @@ enum class DtcSeverity(val label: String) {
 @Immutable
 data class VehicleProfile(
     val name: String = "Meu Carro",
-    val displacementLiters: Float = 1.6f,
+    /** null until the owner says it: a guess would make the consumption wrong */
+    val displacementLiters: Float? = null,
     val fuelType: FuelType = FuelType.FLEX,
     val cloneCompatMode: Boolean = true,
 )

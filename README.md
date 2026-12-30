@@ -84,7 +84,7 @@ O app usa as notificações do celular e o botão de responder delas, por isso p
 
 ## Estado do projeto
 
-Em desenvolvimento. As telas foram testadas em emulador e em celular; a leitura com adaptador já funcionou dentro de um carro, mas **ainda foi testada em poucos**. Relatos são muito bem-vindos.
+Em desenvolvimento. As telas foram testadas em emulador e em celular; a leitura com adaptador já foi testada em um carro real (VW Up TSI), onde o código de falha ajudou a achar uma bobina com defeito, mas **ainda foi testada em poucos carros**. Relatos são muito bem-vindos.
 
 Limitações conhecidas:
 

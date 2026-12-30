@@ -20,7 +20,7 @@
 <style>
 :root{
   --bg:#0e0f10; --surface:#17181a; --raised:#212225; --line:#2e3033;
-  --text:#f4f4f5; --muted:#a1a1a8; --route:#2f6fed; --warn:#f59e0b;
+  --text:#f4f4f5; --muted:#a1a1a8; --route:#2f6fed; --warn:#f59e0b; --ok:#22c55e;
   --ease-out:cubic-bezier(0.23,1,0.32,1); --ease-in-out:cubic-bezier(0.77,0,0.175,1);
   --display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
   --body:"Barlow",system-ui,sans-serif;
@@ -64,6 +64,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 .reqs{margin-top:16px;font-size:.95rem;color:var(--muted)}
 .status{display:flex;gap:10px;align-items:baseline;margin-top:10px;font-size:1rem;color:var(--muted)}
 .status::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--warn)}
+.status.ok::before{background:var(--ok)}
 
 .stage{position:relative;margin-top:clamp(28px,3.5vw,40px)}
 .frame{position:relative}
@@ -115,6 +116,18 @@ figcaption{margin-top:12px;font-size:.95rem;color:var(--muted)}
 .pair h3{margin-top:20px}
 .pair p{color:var(--muted);font-size:1.0625rem;margin-top:6px}
 
+.tale{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{display:block;width:100%;height:auto;border-radius:clamp(12px,2vw,24px)}
+.story p+p{margin-top:18px}
+.story p{color:var(--muted);font-size:1.125rem}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px}
+.steps li{position:relative;padding-top:20px}
+.steps li::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--text);transform-origin:0 50%}
+.steps b{display:block;font:700 clamp(2.25rem,4vw,3rem)/1 var(--display);font-variant-numeric:tabular-nums}
+.steps h3{margin-top:14px}
+.steps p{color:var(--muted);margin-top:8px;font-size:1.0625rem}
+.care{margin-top:32px;max-width:44rem;color:var(--muted)}
+
 .media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px}
 .media div{position:relative;padding-top:20px}
 .media div::before{height:2px;background:var(--text)}
@@ -157,8 +170,8 @@ footer p{margin-top:8px;max-width:80ch}
   .head{flex-direction:column;align-items:flex-start}
   .puck{width:28px;height:28px;margin:-14px 0 0 -14px}
   .tab{padding:0 8px;font-size:clamp(.8rem,3.6vw,1rem)}
-  .split,.pair,.media{grid-template-columns:minmax(0,1fr)}
-  .media{gap:32px}
+  .split,.tale,.pair,.media,.steps{grid-template-columns:minmax(0,1fr)}
+  .media,.steps{gap:32px}
   .road path{stroke-width:6}
   thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   tr{display:block;border-bottom:1px solid var(--line);padding-block:14px}
@@ -228,7 +241,7 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
       </div>
     </div>
     <p class="reqs">Android 6+ · instalação direta por APK (fora da Play Store) · leitura do motor requer adaptador ELM327 Bluetooth (mapa e mídia funcionam sem adaptador).</p>
-    <p class="status">Em desenvolvimento. A leitura com adaptador já funcionou dentro de um carro, mas ainda foi testada em poucos.</p>
+    <p class="status ok"><span>Testado em carro real, <a class="inline" href="#historia">um VW Up TSI</a>. Ainda em beta: conte como foi no seu.</span></p>
 
     <div class="stage">
       <div class="frame">
@@ -276,6 +289,27 @@ h1 b{display:inline-block;font-weight:inherit;animation:word 700ms var(--ease-ou
         <figcaption>Exemplo do modo de demonstração, no visual Elétrico claro.</figcaption>
       </figure>
     </div>
+  </section>
+
+  <section class="wrap" id="historia">
+    <h2>A luz da injeção acendeu. O&nbsp;Viasense mostrou onde procurar.</h2>
+    <div class="split tale">
+    <div class="story">
+      <p>Meu Up TSI falhava forte em ultrapassagem, e a luz da injeção piscava. Com um adaptador ELM327 e o Viasense, li o código direto da central: P0301, falha de ignição no cilindro 1, explicado em português.</p>
+      <p>Podia ser bobina, vela ou o próprio cilindro. Para descobrir, troquei de lugar as bobinas dos cilindros 1 e 2 e rodei de novo. O código mudou para P0302: a falha acompanhou a bobina. O defeito estava nela, e descobri isso em casa.</p>
+      <p>O app também gera um relatório em PDF com o código, a explicação e as leituras do motor naquele momento, para mandar ao mecânico ou guardar.</p>
+    </div>
+    <figure>
+      <img class="card" src="screenshots/p0302-up-tsi.png" width="1412" height="302" loading="lazy" alt="Cartão do app com o código P0302, pendente: falha de ignição no cilindro 2">
+      <figcaption>Tela real do Viasense no meu Up TSI, depois da troca das bobinas. Recorte da versão beta 4.</figcaption>
+    </figure>
+    </div>
+    <ol class="steps lines">
+      <li><b>Falhou</b><h3>Luz da injeção piscando</h3><p>O carro falhava forte em ultrapassagem.</p></li>
+      <li><b>P0301</b><h3>Falha no cilindro 1</h3><p>O app leu o código e explicou em português.</p></li>
+      <li><b>P0302</b><h3>A falha mudou de cilindro</h3><p>Com as bobinas 1 e 2 trocadas de lugar, o erro foi junto. Era a bobina.</p></li>
+    </ol>
+    <p class="care">Relato do criador do app. Luz da injeção piscando pede atenção: alivie o acelerador e evite rodar assim, porque a falha pode danificar o catalisador. Só mexa nas bobinas com o motor desligado e frio.</p>
   </section>
 
   <section class="wrap">

@@ -74,6 +74,7 @@ class CockpitStore(context: Context) {
     private var gpsLat: Double = -23.5505
     private var gpsLon: Double = -46.6333
     private var gpsListening = false
+    private val tripClock = TripClock()
     private val speedLimits = SpeedLimits(appContext, scope)
     private var bluetoothOn = true
 
@@ -111,8 +112,7 @@ class CockpitStore(context: Context) {
     private val samplesLock = Any()
     private var recordedSamples = mutableListOf<String>()
     private var scanTimestampMs = System.currentTimeMillis() - 60_000L
-    private var liveAvgSampleSum = 0.0
-    private var liveAvgSampleCount = 0
+    private val fuelMeter = FuelMeter()
     private var liveStartupCaptured = false
 
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.forLanguageTag("pt-BR"))
@@ -170,7 +170,7 @@ class CockpitStore(context: Context) {
         val fuel = runCatching { FuelType.valueOf(fuelName ?: "FLEX") }.getOrDefault(FuelType.FLEX)
         val profile = VehicleProfile(
             name = prefs.getString(KEY_VEHICLE_NAME, "Meu Carro") ?: "Meu Carro",
-            displacementLiters = prefs.getFloat(KEY_DISPLACEMENT, 1.6f),
+            displacementLiters = prefs.getFloat(KEY_DISPLACEMENT, 0f).takeIf { it > 0f },
             fuelType = fuel,
             cloneCompatMode = prefs.getBoolean(KEY_CLONE_COMPAT, true),
         )
@@ -461,7 +461,7 @@ class CockpitStore(context: Context) {
     fun updateVehicleProfile(profile: VehicleProfile) {
         prefs.edit()
             .putString(KEY_VEHICLE_NAME, profile.name)
-            .putFloat(KEY_DISPLACEMENT, profile.displacementLiters)
+            .putFloat(KEY_DISPLACEMENT, profile.displacementLiters ?: 0f)
             .putString(KEY_FUEL_TYPE, profile.fuelType.name)
             .putBoolean(KEY_CLONE_COMPAT, profile.cloneCompatMode)
             .apply()
@@ -516,8 +516,7 @@ class CockpitStore(context: Context) {
             }
 
             DataSourceMode.LIVE_OBD -> {
-            liveAvgSampleSum = 0.0
-            liveAvgSampleCount = 0
+            fuelMeter.reset()
             liveStartupCaptured = false
             _state.update {
                 it.copy(
@@ -527,7 +526,7 @@ class CockpitStore(context: Context) {
                     savedAdapterName = saved?.second.orEmpty(),
                     savedAdapterIsBle = saved?.third ?: false,
                     connectionLabel = buildLiveConnectionLabel(conn.isConnected, conn.isConnecting, conn.deviceName),
-                    protocolLabel = ElmProt.lastProtocolDescription.ifBlank { "Aguardando protocolo" },
+                    protocolLabel = protocolText(ElmProt.lastProtocolDescription).ifBlank { "Aguardando protocolo" },
                     // Clear simulated values so demo data never leaks into live OBD mode
                     speedKmh = 0,
                     rpm = 0,
@@ -537,7 +536,7 @@ class CockpitStore(context: Context) {
                     engineLoadPct = 0,
                     throttlePct = 0,
                     intakeAirC = 0,
-                    startupBatteryV = ElmProt.lastBatteryVoltage,
+                    startupBatteryV = 0f,
                     dtcCodes = emptyList(),
                     readinessMonitors = listOf(
                         ReadinessMonitor("Catalisador", ok = false, statusLabel = "Aguardando"),
@@ -724,7 +723,7 @@ class CockpitStore(context: Context) {
             CommService.elm.runAdapterProbe()
             waitForElmIdle(maxWaitMs = 3_500L)
             val info = ElmProt.lastAdapterInfo.ifBlank { "Adaptador não identificado" }
-            val proto = ElmProt.lastProtocolDescription.ifBlank { CommService.elm.status.name }
+            val proto = protocolText(ElmProt.lastProtocolDescription).ifBlank { CommService.elm.status.name }
             val voltage = ElmProt.lastBatteryVoltage
             val atst = ElmProt.supportsAtst
             val atat = ElmProt.supportsAtat
@@ -788,8 +787,7 @@ class CockpitStore(context: Context) {
                 current.recentSessions
             }
             saveSessions(saved)
-            liveAvgSampleSum = 0.0
-            liveAvgSampleCount = 0
+            fuelMeter.reset()
             current.copy(
                 tripDistanceKm = 0.0,
                 tripDurationSec = 0,
@@ -808,8 +806,8 @@ class CockpitStore(context: Context) {
             val recordedCopy = synchronized(samplesLock) { recordedSamples.toList() }
             val lines = buildList {
                 add("VIASENSE - RELATORIO ($kind)")
-                add("Data,${SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.forLanguageTag("pt-BR")).format(Date())}")
-                add("Veiculo,${s.vehicleProfile.name} (${formatDecimal(s.vehicleProfile.displacementLiters)} L · ${s.vehicleProfile.fuelType.label})")
+                add("Data,${reportTime(Date())}")
+                add("Veiculo,${vehicleLine(s.vehicleProfile)}")
                 add("Fonte,${s.connectionLabel}")
                 add("Protocolo,${s.protocolLabel}")
                 add("")
@@ -818,14 +816,14 @@ class CockpitStore(context: Context) {
                 add("RPM,${s.rpm}")
                 add("Arrefecimento,${s.coolantC} C")
                 add("Bateria,${formatDecimal(s.batteryV)} V")
-                add("Consumo instantaneo,${formatDecimal(s.consumptionKmL)} km/L")
+                add("Consumo instantaneo,${instantConsumptionText(s)}")
                 add("Carga motor,${s.engineLoadPct} %")
                 add("Acelerador,${s.throttlePct} %")
                 add("")
                 add("VIAGEM ATUAL")
                 add("Distancia,${formatDecimal(s.tripDistanceKm.toFloat())} km")
                 add("Tempo,${s.tripDurationSec / 60} min")
-                add("Consumo medio,${formatDecimal(s.avgConsumptionKmL.toFloat())} km/L")
+                add("Consumo medio,${averageConsumptionText(s)}")
                 add("Velocidade media / max,${s.avgSpeedKmh} / ${s.maxSpeedKmh} km/h")
                 add("")
                 add("CODIGOS DE FALHA (${s.dtcCodes.size})")
@@ -853,9 +851,7 @@ class CockpitStore(context: Context) {
         return try {
             val s = _state.value
             val doc = PdfDocument()
-            val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
-            val page = doc.startPage(pageInfo)
-            val canvas = page.canvas
+            val pages = ReportPages(doc)
 
             val titlePaint = Paint().apply {
                 color = AndroidColor.rgb(11, 15, 20)
@@ -872,64 +868,38 @@ class CockpitStore(context: Context) {
                 textSize = 12f
             }
 
-            var y = 48f
-            canvas.drawText("Viasense — Relatório ($kind)", 36f, y, titlePaint)
-            y += 22f
-            canvas.drawText(
-                "Data: ${SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.forLanguageTag("pt-BR")).format(Date())}",
-                36f,
-                y,
-                bodyPaint,
-            )
-            y += 18f
-            canvas.drawText(
-                "Veículo: ${s.vehicleProfile.name} · ${formatDecimal(s.vehicleProfile.displacementLiters)} L · ${s.vehicleProfile.fuelType.label}",
-                36f,
-                y,
-                bodyPaint,
-            )
-            y += 18f
-            canvas.drawText("Conexão: ${s.connectionLabel} (${s.protocolLabel})", 36f, y, bodyPaint)
+            pages.text("Viasense — Relatório ($kind)", titlePaint)
+            pages.gap(6f)
+            pages.text("Data: ${reportTime(Date())}", bodyPaint)
+            pages.text("Veículo: ${vehicleLine(s.vehicleProfile)}", bodyPaint)
+            pages.text("Conexão: ${s.connectionLabel} (${s.protocolLabel})", bodyPaint)
 
-            y += 30f
-            canvas.drawText("Telemetria", 36f, y, sectionPaint)
-            y += 20f
+            pages.gap(14f)
+            pages.text("Telemetria", sectionPaint)
             listOf(
                 "Velocidade: ${s.speedKmh} km/h | Rotação: ${formatIntPt(s.rpm)} RPM",
                 "Arrefecimento: ${s.coolantC} °C | Bateria: ${formatDecimal(s.batteryV)} V",
                 "Carga Motor: ${s.engineLoadPct} % | Acelerador: ${s.throttlePct} %",
-                "Consumo: ${formatDecimal(s.consumptionKmL)} km/L (médio ${formatDecimal(s.avgConsumptionKmL.toFloat())} km/L)",
+                "Consumo: ${instantConsumptionText(s)} (médio ${averageConsumptionText(s)})",
                 "Viagem: ${formatDecimal(s.tripDistanceKm.toFloat())} km em ${s.tripDurationSec / 60} min (máx ${s.maxSpeedKmh} km/h)",
-            ).forEach { line ->
-                canvas.drawText(line, 36f, y, bodyPaint)
-                y += 18f
-            }
+            ).forEach { pages.text(it, bodyPaint) }
 
-            y += 22f
-            canvas.drawText("Códigos de Falha (${s.dtcCodes.size})", 36f, y, sectionPaint)
-            y += 20f
+            pages.gap(14f)
+            pages.text("Códigos de Falha (${s.dtcCodes.size})", sectionPaint)
             if (s.dtcCodes.isEmpty()) {
-                val empty = if (s.dtcsRead) "Nenhum código de falha confirmado na ECU." else "Códigos não lidos."
-                canvas.drawText(empty, 36f, y, bodyPaint)
-                y += 18f
-            } else {
-                s.dtcCodes.forEach { dtc ->
-                    canvas.drawText("${dtc.code} [${dtc.severity.label}] — ${dtc.title}", 36f, y, bodyPaint)
-                    y += 16f
-                    canvas.drawText(dtc.explanation.take(86), 44f, y, bodyPaint)
-                    y += 22f
-                }
+                pages.text(if (s.dtcsRead) "Nenhum código de falha confirmado na ECU." else "Códigos não lidos.", bodyPaint)
+            }
+            s.dtcCodes.forEach { dtc ->
+                pages.text("${dtc.code} [${dtc.severity.label}] — ${dtc.title}", bodyPaint)
+                pages.text(dtc.explanation, bodyPaint, indent = 8f)
+                pages.gap(6f)
             }
 
-            y += 18f
-            canvas.drawText("Monitores de Prontidão", 36f, y, sectionPaint)
-            y += 20f
-            s.readinessMonitors.forEach { m ->
-                canvas.drawText("• ${m.name}: ${m.statusLabel}", 36f, y, bodyPaint)
-                y += 16f
-            }
+            pages.gap(14f)
+            pages.text("Monitores de Prontidão", sectionPaint)
+            s.readinessMonitors.forEach { pages.text("• ${it.name}: ${it.statusLabel}", bodyPaint) }
 
-            doc.finishPage(page)
+            pages.finish()
             val dir = appContext.getExternalFilesDir(null) ?: appContext.filesDir
             val file = File(dir, "relatorio_viasense_${fileStampFormat.format(Date())}.pdf")
             FileOutputStream(file).use { doc.writeTo(it) }
@@ -1164,11 +1134,8 @@ class CockpitStore(context: Context) {
         current: CockpitUiState,
         nowTime: String,
     ): CockpitUiState {
-        val nextDuration = if (gpsSpeedKmh > 3 && simTick % 2 == 0) {
-            current.tripDurationSec + 1
-        } else {
-            current.tripDurationSec
-        }
+        val nextDuration = current.tripDurationSec +
+            if (simTick % 2 == 0) tripClock.tick(current.tripDurationSec, moving = gpsSpeedKmh > 3) else 0
         val nextAvgSpeed = if (nextDuration > 5 && current.tripDistanceKm > 0.05) {
             (current.tripDistanceKm / (nextDuration / 3600.0)).roundToInt().coerceIn(0, 220)
         } else {
@@ -1294,8 +1261,8 @@ class CockpitStore(context: Context) {
             ?: ElmProt.lastBatteryVoltage.takeIf { it > 5f }
             ?: current.batteryV
 
-        // Startup voltage snapshot while engine is off (ignition ON, RPM == 0)
-        val startupV = if (!liveStartupCaptured && connected && battery > 5f && rpm == 0) {
+        // Startup voltage snapshot while engine is off (ignition ON, RPM == 0); above 13.2 V the alternator is charging
+        val startupV = if (!liveStartupCaptured && connected && battery in 5f..13.2f && readNumericPid(0x0C) == 0.0) {
             liveStartupCaptured = true
             battery
         } else {
@@ -1303,34 +1270,17 @@ class CockpitStore(context: Context) {
         }
 
         // Real consumption: prefer MAF (0x10), fallback to Speed-Density (MAP 0x0B + IAT 0x0F + RPM 0x0C)
-        val fuel = current.vehicleProfile.fuelType
-        val maf = readNumericPid(0x10)
-        val mapKpa = readNumericPid(0x0B)
-        val instantKmL = when {
-            maf != null && maf > 0.2 && speed > 1 -> {
-                val lph = (maf * 3600.0) / (fuel.afr * fuel.densityGPerL)
-                (speed / lph).toFloat().coerceIn(1.0f, 35.0f)
-            }
-            mapKpa != null && mapKpa > 10.0 && rpm > 400 && speed > 1 -> {
-                val imap = (rpm * mapKpa) / (intake + 273.15)
-                val ve = 0.80
-                val disp = current.vehicleProfile.displacementLiters.toDouble()
-                val estMaf = (imap / 120.0) * ve * disp * (28.97 / 8.314)
-                val lph = (estMaf * 3600.0) / (fuel.afr * fuel.densityGPerL)
-                if (lph > 0.1) (speed / lph).toFloat().coerceIn(1.0f, 35.0f) else current.consumptionKmL
-            }
-            else -> current.consumptionKmL
-        }
-
-        if (connected && speed > 2 && instantKmL > 1f) {
-            liveAvgSampleSum += instantKmL
-            liveAvgSampleCount++
-        }
-        val avgKmL = if (liveAvgSampleCount > 0) liveAvgSampleSum / liveAvgSampleCount else current.avgConsumptionKmL
+        val litresPerHour = fuelPerHour(
+            rpm, maf = readNumericPid(0x10), mapKpa = readNumericPid(0x0B), intakeC = intake, profile = current.vehicleProfile,
+        )
+        val instantKmL = instantConsumption(speed, litresPerHour)
+        if (connected) fuelMeter.add(speed, litresPerHour, seconds = 0.5)
+        val avgKmL = fuelMeter.average ?: current.avgConsumptionKmL
 
         val deltaKm = if (connected && speed > 0) (speed / 3600.0) * 0.5 else 0.0
         val nextDist = current.tripDistanceKm + deltaKm
-        val nextDuration = if (connected && simTick % 2 == 0) current.tripDurationSec + 1 else current.tripDurationSec
+        val nextDuration = current.tripDurationSec +
+            if (simTick % 2 == 0) tripClock.tick(current.tripDurationSec, moving = connected && speed > 0) else 0
         val nextAvgSpeed = if (nextDuration > 5) {
             ((nextDist / (nextDuration / 3600.0))).roundToInt().coerceIn(0, 220)
         } else {
@@ -1350,7 +1300,7 @@ class CockpitStore(context: Context) {
             isConnecting = conn.isConnecting,
             gpsReady = gpsHasFix,
             connectionLabel = buildLiveConnectionLabel(connected, conn.isConnecting, conn.deviceName),
-            protocolLabel = ElmProt.lastProtocolDescription.ifBlank { elmStatus.name },
+            protocolLabel = protocolText(ElmProt.lastProtocolDescription).ifBlank { elmStatus.name },
             currentTime = nowTime,
             lastScanLabel = if (current.isScanningDtcs) current.lastScanLabel else scanLabel,
             speedKmh = speed,
@@ -1364,7 +1314,7 @@ class CockpitStore(context: Context) {
             throttlePct = throttle.coerceIn(0, 100),
             intakeAirC = intake,
             sensors = if (connected) readSensors() else emptyList(),
-            isAverageMeasured = liveAvgSampleCount > 0,
+            isAverageMeasured = fuelMeter.average != null,
             dtcCodes = liveDtcs,
             // a reset (new connection) empties the protocol's code list
             dtcsRead = current.dtcsRead && connected &&
@@ -1472,7 +1422,7 @@ class CockpitStore(context: Context) {
                 DtcEntry(
                     code = code,
                     title = descr,
-                    explanation = "Código reportado diretamente pela ECU do veículo.",
+                    explanation = faultExplanation(code),
                     severity = severity,
                 )
             }
@@ -1660,7 +1610,7 @@ class CockpitStore(context: Context) {
         private const val KEY_ALERT_SOUND = "alert_sound"
         private const val KEY_THEME_PREF = "theme_pref"
         private const val KEY_VEHICLE_NAME = "vehicle_name"
-        private const val KEY_DISPLACEMENT = "vehicle_displacement_l"
+        private const val KEY_DISPLACEMENT = "engine_litres" // the old key only ever held a made-up 1.6
         private const val KEY_FUEL_TYPE = "vehicle_fuel_type"
         private const val KEY_CLONE_COMPAT = "elm_clone_compat"
         private const val KEY_SESSIONS_JSON = "trip_sessions_json"

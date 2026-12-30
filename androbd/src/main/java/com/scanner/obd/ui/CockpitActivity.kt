@@ -1480,6 +1480,8 @@ private fun CockpitSettingsDialog(
                         }
                     }
 
+                    DisplacementSetting(state.vehicleProfile, onUpdateProfile)
+
                     Text("Visual do app", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         AppLook.entries.forEach { look ->

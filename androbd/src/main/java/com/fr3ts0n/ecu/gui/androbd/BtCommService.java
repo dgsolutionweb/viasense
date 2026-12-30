@@ -440,7 +440,14 @@ public class BtCommService extends CommService
 				// Intentionally ignore
                 log.log(Level.SEVERE, "Comm thread aborted", ex);
 			}
-			connectionLost();
+			synchronized (BtCommService.this)
+			{
+				// Ended by stop() or a newer connection: reporting a loss would take the new one down
+				if (mBtWorkerThread == this)
+				{
+					connectionLost();
+				}
+			}
 		}
 
 		/**
@@ -458,6 +465,7 @@ public class BtCommService extends CommService
 			try
 			{
 				log.log(Level.INFO, "Closing BT socket");
+				ser.stop();
 				mmSocket.close();
 			} catch (IOException e)
 			{

@@ -46,7 +46,7 @@ fun scannerTitle(state: CockpitUiState): String = when {
 fun scannerSubtitle(state: CockpitUiState): String = when {
     state.sourceMode == DataSourceMode.GPS_MULTIMEDIA -> "Conecte um ELM327 para diagnosticar"
     state.isScanningDtcs -> state.lastScanLabel
-    state.dtcCodes.isNotEmpty() -> "${state.lastScanLabel} · Pode rodar com atenção"
+    state.dtcCodes.isNotEmpty() -> "${state.lastScanLabel} · ${drivingAdvice(state.dtcCodes.map { it.code })}"
     state.dtcsRead -> "${state.lastScanLabel} · Nenhum DTC confirmado na ECU"
     else -> "Toque em Ler Códigos para verificar"
 }

@@ -139,6 +139,7 @@ fun ElectricSettings(state: CockpitUiState, actions: SettingsActions, start: Set
                         Text("Carro 3D: Car Concept, de Eric Chadwick (DGG), CC BY 4.0", color = c.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
                     }
                     Scrolling(Modifier.weight(1f)) {
+                        DisplacementSetting(state.vehicleProfile, actions.updateProfile)
                         Heading("Combustível, para o cálculo de consumo")
                         FuelType.entries.forEach { fuel ->
                             ChoiceLine(fuel.label, null, fuel == state.vehicleProfile.fuelType) { actions.updateProfile(state.vehicleProfile.copy(fuelType = fuel)) }
@@ -295,7 +296,7 @@ private fun SwitchLine(title: String, detail: String, on: Boolean, onChange: (Bo
 private fun Swatch(label: String, color: Color, picked: Boolean, onClick: () -> Unit) {
     val c = CockpitTokens.colors
     Box(
-        Modifier.size(54.dp)
+        Modifier.size(48.dp)
             .pressable(onClick = onClick)
             .border(2.dp, if (picked) LineBlue else Color.Transparent, CircleShape)
             .padding(5.dp)

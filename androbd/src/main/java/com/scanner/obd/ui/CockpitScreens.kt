@@ -225,7 +225,7 @@ fun CockpitHomeScreen(
                         )
                         TelemetryPill(
                             label = "Consumo",
-                            value = "${formatDecimal(state.consumptionKmL)} km/L",
+                            value = instantConsumptionText(state),
                             dotColor = c.accent,
                             modifier = Modifier.weight(1f),
                         )
@@ -1021,7 +1021,7 @@ fun ScannerScreen(
                         ) {
                             MiniStatTile(
                                 label = "Bateria partida",
-                                value = "${formatDecimal(state.startupBatteryV)} V",
+                                value = if (state.startupBatteryV > 0f) "${formatDecimal(state.startupBatteryV)} V" else "--",
                                 modifier = Modifier.weight(1f),
                             )
                             MiniStatTile(
