@@ -51,13 +51,13 @@
     const scale = arc(112, 0, 1);
     let shapes = `<defs>
       <linearGradient id="${id}" x1="0" x2="1" y1=".8" y2=".1">
-        <stop stop-color="#147dfa"/><stop offset=".65" stop-color="#28e9f4"/><stop offset="1" stop-color="#b0fff3"/>
+        <stop stop-color="#10bba9"/><stop offset=".65" stop-color="var(--cyan)"/><stop offset="1" stop-color="var(--accent)"/>
       </linearGradient>
       <mask id="${id}-mask"><path d="${scale}" stroke="white" stroke-width="14" pathLength="100" ${stroke}/></mask>
     </defs>
     <path d="${scale}" pathLength="100" stroke="#273943" stroke-width="10" ${stroke}/>
     <path d="${scale}" stroke="url(#${id})" stroke-width="10" mask="url(#${id}-mask)" class="lit" pathLength="100" stroke-dasharray="100 100"/>`;
-    if (segmented) shapes += `<path d="${arc(112, .8, 1)}" stroke="#ff7155" stroke-width="10" pathLength="20" ${stroke}/>`;
+    if (segmented) shapes += `<path d="${arc(112, .8, 1)}" stroke="#31868a" stroke-width="10" pathLength="20" ${stroke}/>`;
     const count = max / step * 5;
     for (let n = 0; n <= count; n++) {
       const t = n / count;
@@ -175,8 +175,25 @@
   const viewer = $('.viewer');
   const narrow = matchMedia('(max-width:800px)');
   const zoom = $('#zoom');
-  let selected = 0, chapter = -1;
+  const pause = $('#pause');
+  let selected = 0, settleTimer;
+  function setPaused(paused) {
+    clearTimeout(settleTimer);
+    pause.classList.toggle('paused', paused);
+    pause.title = paused ? 'Retomar troca de telas' : 'Pausar troca de telas';
+    pause.setAttribute('aria-label', pause.title);
+  }
+  pause.addEventListener('click', () => {
+    const resume = pause.classList.contains('paused');
+    setPaused(!resume);
+    if (resume) syncChapter(true);
+  });
+  viewer.addEventListener('pointerenter', () => clearTimeout(settleTimer));
+  viewer.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' && !pause.contains(e.target)) setPaused(true);
+  });
   const show = (index, instant = false, tracking = false) => {
+    if (!tracking) setPaused(true);
     selected = (index + shots.length) % shots.length;
     screen.classList.toggle('switching', !instant);
     screen.classList.toggle('tracking', tracking && !instant);
@@ -223,7 +240,17 @@
   $('#expand').addEventListener('click', enlarge);
   zoom.addEventListener('click', e => { if (e.target !== zoom.querySelector('img')) zoom.close(); });
 
-  // The page keeps its native scroll. Manual selection lasts until the next chapter.
+  // Manual selection stays put until the visitor explicitly resumes tracking.
+  function syncChapter(resuming = false) {
+    const hovering = matchMedia('(hover: hover) and (pointer: fine)').matches && viewer.matches(':hover');
+    if (zoom.open || pause.classList.contains('paused') || (!resuming && hovering)) return;
+    const area = $('.chapters').getBoundingClientRect();
+    if (area.top > innerHeight || area.bottom < 0 || getComputedStyle(viewer).position !== 'sticky') return;
+    const line = narrow.matches ? viewer.getBoundingClientRect().bottom + (innerHeight - viewer.offsetHeight) * .4 : innerHeight * .5;
+    let next = 0;
+    articles.forEach((article, n) => { if (article.getBoundingClientRect().top < line) next = n; });
+    if (Math.floor(selected / 2) !== next) show(next * 2, resuming, true);
+  }
   function followPage() {
     const top = stage.getBoundingClientRect().top;
     if (!manual && !calm.matches && top > -stage.offsetHeight && top < innerHeight) {
@@ -231,18 +258,11 @@
       target = 51 + 12 * clamp(1 - top / distance);
       update();
     }
-    const area = $('.chapters').getBoundingClientRect();
-    if (area.top > innerHeight || area.bottom < 0 || getComputedStyle(viewer).position !== 'sticky') return;
-    const line = narrow.matches ? viewer.getBoundingClientRect().bottom + (innerHeight - viewer.offsetHeight) * .4 : innerHeight * .5;
-    let next = 0;
-    articles.forEach((article, n) => { if (article.getBoundingClientRect().top < line) next = n; });
-    if (chapter !== next) {
-      chapter = next;
-      if (Math.floor(selected / 2) !== next) show(next * 2, false, true);
-    }
   }
   let pending = false;
   const queueScroll = () => {
+    clearTimeout(settleTimer);
+    if (!pause.classList.contains('paused')) settleTimer = setTimeout(syncChapter, 600);
     if (!pending) requestAnimationFrame(() => { pending = false; followPage(); });
     pending = true;
   };
