@@ -133,7 +133,11 @@ class CockpitStore(context: Context) {
                 "Ajuste Longo (LTFT)" to "+14,2 %",
             ),
         ),
+        // a maker code, to show that the brand matters
+        DtcEntry(code = "P1336", title = "", explanation = "", severity = DtcSeverity.INFO),
     )
+
+    private fun demoDtcs(make: CarMake?) = defaultDemoDtcs.map { it.copy(explanation = faultExplanation(it.code, make)).forMake(make) }
 
     private val defaultMonitors = listOf(
         ReadinessMonitor("Catalisador", ok = true),
@@ -173,6 +177,7 @@ class CockpitStore(context: Context) {
             displacementLiters = prefs.getFloat(KEY_DISPLACEMENT, 0f).takeIf { it > 0f },
             fuelType = fuel,
             cloneCompatMode = prefs.getBoolean(KEY_CLONE_COMPAT, true),
+            make = CarMake.entries.firstOrNull { it.name == prefs.getString(KEY_MAKE, null) },
         )
         ElmProt.cloneCompatMode = profile.cloneCompatMode
 
@@ -228,7 +233,7 @@ class CockpitStore(context: Context) {
             throttlePct = if (isDemo) 24 else 0,
             intakeAirC = if (isDemo) 34 else 0,
             startupBatteryV = if (isDemo) 12.5f else 0f,
-            dtcCodes = if (isDemo) defaultDemoDtcs else emptyList(),
+            dtcCodes = if (isDemo) demoDtcs(profile.make) else emptyList(),
             dtcsRead = isDemo,
             readinessMonitors = if (isDemo) defaultMonitors else listOf(
                 ReadinessMonitor("Catalisador", ok = false, statusLabel = "OBD off"),
@@ -452,9 +457,10 @@ class CockpitStore(context: Context) {
             .putFloat(KEY_DISPLACEMENT, profile.displacementLiters ?: 0f)
             .putString(KEY_FUEL_TYPE, profile.fuelType.name)
             .putBoolean(KEY_CLONE_COMPAT, profile.cloneCompatMode)
+            .putString(KEY_MAKE, profile.make?.name)
             .apply()
         ElmProt.cloneCompatMode = profile.cloneCompatMode
-        _state.update { it.copy(vehicleProfile = profile) }
+        _state.update { it.copy(vehicleProfile = profile, dtcCodes = it.dtcCodes.map { dtc -> dtc.forMake(profile.make) }) }
     }
 
     fun setSourceMode(mode: DataSourceMode) {
@@ -558,7 +564,7 @@ class CockpitStore(context: Context) {
                         isConnecting = false,
                         connectionLabel = "OBD Conectado · DEMO",
                         protocolLabel = "CAN 11-bit · 500 kbps",
-                        dtcCodes = defaultDemoDtcs,
+                        dtcCodes = demoDtcs(it.vehicleProfile.make),
                         dtcsRead = true,
                         readinessMonitors = defaultMonitors,
                         startupBatteryV = 12.5f,
@@ -584,11 +590,11 @@ class CockpitStore(context: Context) {
         if (current.sourceMode == DataSourceMode.REALISTIC_DEMO) {
             scanTimestampMs = System.currentTimeMillis()
             _state.update {
-                val refreshed = it.dtcCodes.ifEmpty { defaultDemoDtcs }
+                val refreshed = it.dtcCodes.ifEmpty { demoDtcs(it.vehicleProfile.make) }
                 it.copy(dtcCodes = refreshed, lastScanLabel = "Verificado agora")
             }
             val count = _state.value.dtcCodes.size
-            onDone(if (count == 0) "Nenhum código de falha encontrado." else "$count código de falha encontrado.")
+            onDone(if (count == 0) "Nenhum código de falha encontrado." else if (count == 1) "1 código de falha encontrado." else "$count códigos de falha encontrados.")
             return
         }
 
@@ -1412,7 +1418,7 @@ class CockpitStore(context: Context) {
                     title = descr,
                     explanation = faultExplanation(code),
                     severity = severity,
-                )
+                ).forMake(_state.value.vehicleProfile.make)
             }
         } catch (_: Exception) {
             emptyList()
@@ -1598,6 +1604,7 @@ class CockpitStore(context: Context) {
         private const val KEY_ALERT_SOUND = "alert_sound"
         private const val KEY_THEME_PREF = "theme_pref"
         private const val KEY_VEHICLE_NAME = "vehicle_name"
+        private const val KEY_MAKE = "vehicle_make"
         private const val KEY_DISPLACEMENT = "engine_litres" // the old key only ever held a made-up 1.6
         private const val KEY_FUEL_TYPE = "vehicle_fuel_type"
         private const val KEY_CLONE_COMPAT = "elm_clone_compat"

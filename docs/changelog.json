@@ -1,5 +1,17 @@
 [
   {
+    "version": "3.0.2-beta.8",
+    "date": "2027-01-02",
+    "title": "Falhas mais bem explicadas",
+    "changes": [
+      "Escolha a marca do carro para ver o significado dos códigos próprios dela",
+      "1.325 códigos em português de Volkswagen, Chevrolet, Ford, Honda, Toyota e Nissan",
+      "Muito mais códigos padrão com explicação, válidos para qualquer marca",
+      "Novo botão \"Pesquisar código\", que busca o código e a marca no Google",
+      "Corrigidos títulos que trocavam o comando de válvulas pelo virabrequim"
+    ]
+  },
+  {
     "version": "3.0.2-beta.7",
     "date": "2027-01-02",
     "title": "Feito também para tablet",

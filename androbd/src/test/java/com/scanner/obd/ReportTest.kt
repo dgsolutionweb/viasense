@@ -71,7 +71,7 @@ class ReportTest {
         assertTrue(faultExplanation("P0302").contains("bobina"))
         assertEquals("Evite acelerar forte", drivingAdvice(listOf("P0302")))
         assertEquals("Verifique a causa", drivingAdvice(listOf("P0171", "U0100")))
-        assertTrue("maker codes are not guessed", faultExplanation("P1302").startsWith("Ainda não"))
+        assertTrue("maker codes are not guessed", faultExplanation("P1302").contains("Informe a marca"))
     }
 
     @Test fun protocolWithoutTheAdapterJargon() {

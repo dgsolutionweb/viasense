@@ -1,5 +1,7 @@
 package com.scanner.obd.ui
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -707,6 +709,7 @@ fun LivePanelScreen(
 // -----------------------------------------------------------------------------
 // Screen 3: Scanner & Diagnóstico (DTCs & Readiness)
 // -----------------------------------------------------------------------------
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ScannerScreen(
     state: CockpitUiState,
@@ -715,6 +718,8 @@ fun ScannerScreen(
     onExportPdf: () -> Unit,
     onRequestClearCodes: () -> Unit,
     onOpenFreezeFrame: (DtcEntry) -> Unit,
+    onSearchCode: (String) -> Unit,
+    onChooseMake: () -> Unit,
 ) {
     val c = CockpitTokens.colors
     val hasCodes = state.dtcCodes.isNotEmpty()
@@ -918,16 +923,20 @@ fun ScannerScreen(
                                         fontSize = 11.5.sp,
                                         lineHeight = 15.sp,
                                     )
-                                    if (dtc.freezeFrame.isNotEmpty()) {
-                                        Text(
-                                            text = "Ver dados do momento →",
-                                            color = c.accent,
-                                            fontSize = 11.5.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            modifier = Modifier
-                                                .padding(top = 1.dp)
-                                                .clickable { onOpenFreezeFrame(dtc) },
-                                        )
+                                    FlowRow(
+                                        modifier = Modifier.padding(top = 6.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        val make = state.vehicleProfile.make
+                                        if (make == null && isMakerCode(dtc.code)) {
+                                            TextAction("Informar a marca", filled = true, onClick = onChooseMake)
+                                        } else {
+                                            TextAction("Pesquisar código", icon = Icons.Outlined.Search) { onSearchCode(faultSearch(dtc.code, make)) }
+                                        }
+                                        if (dtc.freezeFrame.isNotEmpty()) {
+                                            TextAction("Dados do momento") { onOpenFreezeFrame(dtc) }
+                                        }
                                     }
                                 }
                             }

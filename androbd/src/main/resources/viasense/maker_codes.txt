@@ -1,0 +1,1334 @@
+# Codes that each maker defines for itself, in Portuguese.
+# Adapted from https://github.com/Wal33D/dtc-database (commit a39716f), MIT License, Copyright (c) 2024 Wal33D (Waleed Judah).
+# The licence is in maker_codes_LICENSE.txt. Codes whose original text says nothing useful were left out.
+[VOLKSWAGEN]
+P1101 Sensor de oxigênio com tensão baixa ou entrada de ar falsa (banco 1, sensor 1)
+P1102 Sensor de oxigênio com tensão baixa ou entrada de ar falsa (banco 1, sensor 1)
+P1103 Aquecimento do sensor de oxigênio (banco 1, sensor 1): curto com o positivo
+P1104 Sensor de oxigênio com tensão baixa ou entrada de ar falsa (banco 1, sensor 2)
+P1105 Aquecimento do sensor de oxigênio (banco 1, sensor 2): curto com o positivo
+P1106 Sensor de oxigênio com tensão baixa ou entrada de ar falsa (banco 2, sensor 1)
+P1107 Aquecimento do sensor de oxigênio (banco 2, sensor 1): curto com o positivo
+P1108 Aquecimento do sensor de oxigênio (banco 2, sensor 1): valor baixo demais
+P1109 Sensor de oxigênio com tensão baixa ou entrada de ar falsa (banco 2, sensor 2)
+P1110 Aquecimento do sensor de oxigênio (banco 2, sensor 2): curto com o positivo
+P1111 Sensor de oxigênio indica mistura pobre (banco 1)
+P1112 Sensor de oxigênio indica mistura rica (banco 1)
+P1113 Resistência do aquecimento do sensor de oxigênio (banco 1, sensor 1): valor alto demais
+P1114 Resistência do aquecimento do sensor de oxigênio (banco 1, sensor 2): valor alto demais
+P1115 Aquecimento do sensor de oxigênio (banco 1, sensor 1): curto com o terra
+P1116 Aquecimento do sensor de oxigênio (banco 1, sensor 1): circuito aberto (fio ou conector solto)
+P1117 Aquecimento do sensor de oxigênio (banco 1, sensor 2): curto com o terra
+P1118 Aquecimento do sensor de oxigênio (banco 1, sensor 2): circuito aberto (fio ou conector solto)
+P1119 Aquecimento do sensor de oxigênio (banco 2, sensor 1): curto com o terra
+P1120 Aquecimento do sensor de oxigênio (banco 2, sensor 1): circuito aberto (fio ou conector solto)
+P1121 Aquecimento do sensor de oxigênio (banco 2, sensor 2): curto com o terra
+P1122 Aquecimento do sensor de oxigênio (banco 2, sensor 2): circuito aberto (fio ou conector solto)
+P1123 Mistura rica: correção de combustível no limite (banco 1)
+P1124 Mistura pobre: correção de combustível no limite (banco 1)
+P1125 Mistura rica: correção de combustível no limite (banco 2)
+P1126 Mistura pobre: correção de combustível no limite (banco 2)
+P1127 Mistura rica: correção de combustível no limite (banco 1)
+P1128 Mistura pobre: correção de combustível no limite (banco 1)
+P1129 Mistura rica: correção de combustível no limite (banco 2)
+P1130 Mistura pobre: correção de combustível no limite (banco 2)
+P1131 Resistência do aquecimento do sensor de oxigênio (banco 2, sensor 1): valor alto demais
+P1132 Aquecimento do sensor de oxigênio (bancos 1 e 2, sensor 1): curto com o positivo
+P1133 Aquecimento do sensor de oxigênio (bancos 1 e 2, sensor 1): defeito elétrico
+P1134 Aquecimento do sensor de oxigênio (bancos 1 e 2, sensor 2): curto com o positivo
+P1135 Aquecimento do sensor de oxigênio (bancos 1 e 2, sensor 2): defeito elétrico
+P1136 Mistura pobre: correção de combustível no limite (banco 1)
+P1137 Mistura rica: correção de combustível no limite (banco 1)
+P1138 Mistura pobre: correção de combustível no limite (banco 2)
+P1139 Mistura rica: correção de combustível no limite (banco 2)
+P1140 Resistência do aquecimento do sensor de oxigênio (banco 2, sensor 2): valor alto demais
+P1141 Cálculo de carga do motor não confere entre os sensores
+P1142 Cálculo de carga do motor não confere entre os sensores
+P1143 Cálculo de carga do motor não confere entre os sensores
+P1144 Sensor de fluxo de ar: fio interrompido ou em curto
+P1145 Sensor de fluxo de ar: curto com o positivo
+P1146 Sensor de fluxo de ar: defeito
+P1147 Sensor de oxigênio indica mistura pobre (banco 2)
+P1148 Sensor de oxigênio indica mistura rica (banco 2)
+P1149 Sensor de oxigênio (sonda lambda) (banco 1): leitura fora do esperado
+P1150 Sensor de oxigênio (sonda lambda) (banco 2): leitura fora do esperado
+P1151 Mistura pobre: correção de combustível no limite (banco 1)
+P1152 Mistura pobre: correção de combustível no limite (banco 1)
+P1154 Válvula do coletor de admissão variável: defeito
+P1155 Sensor de pressão do coletor (MAP): curto com o positivo
+P1156 Sensor de pressão do coletor (MAP): fio interrompido ou em curto
+P1157 Sensor de pressão do coletor (MAP): defeito
+P1158 Sensor de pressão do coletor (MAP): leitura fora do esperado
+P1160 Sensor de temperatura do ar de admissão: curto com o terra
+P1161 Sensor de temperatura do ar de admissão: fio interrompido ou em curto
+P1162 Sensor de temperatura do combustível: curto com o terra
+P1163 Sensor de temperatura do combustível: fio interrompido ou em curto
+P1164 Sensor de temperatura do combustível: leitura fora do esperado
+P1165 Mistura pobre: correção de combustível no limite (banco 1)
+P1166 Mistura rica: correção de combustível no limite (banco 1)
+P1171 Sensor de posição da borboleta: leitura fora do esperado
+P1172 Sensor de posição da borboleta: sinal baixo demais
+P1173 Sensor de posição da borboleta: sinal alto demais
+P1174 Tempos de injeção diferentes na correção de combustível (banco 1)
+P1176 Correção do sensor de oxigênio depois do catalisador
+P1177 Correção do sensor de oxigênio depois do catalisador (banco 1): chegou ao limite
+P1178 Fiação do sensor de oxigênio de banda larga: circuito aberto (fio ou conector solto)
+P1179 Fiação do sensor de oxigênio de banda larga: curto com o terra
+P1180 Fiação do sensor de oxigênio de banda larga: curto com o positivo
+P1181 Fiação do sensor de oxigênio de banda larga: circuito aberto (fio ou conector solto)
+P1182 Fiação do sensor de oxigênio de banda larga: curto com o terra
+P1183 Fiação do sensor de oxigênio de banda larga: curto com o positivo
+P1184 Fiação do sensor de oxigênio de banda larga: circuito aberto (fio ou conector solto)
+P1185 Fiação do sensor de oxigênio de banda larga: curto com o terra
+P1186 Fiação do sensor de oxigênio de banda larga: curto com o positivo
+P1187 Fiação do sensor de oxigênio de banda larga: circuito aberto (fio ou conector solto)
+P1188 Fiação do sensor de oxigênio de banda larga: curto com o terra
+P1189 Fiação do sensor de oxigênio de banda larga: curto com o positivo
+P1190 Fiação do sensor de oxigênio de banda larga: sinal incoerente
+P1196 Aquecimento do sensor de oxigênio (banco 1, sensor 1): defeito elétrico
+P1197 Aquecimento do sensor de oxigênio (banco 2, sensor 1): defeito elétrico
+P1198 Aquecimento do sensor de oxigênio (banco 1, sensor 2): defeito elétrico
+P1199 Aquecimento do sensor de oxigênio (banco 2, sensor 2): defeito elétrico
+P1201 Bico injetor (cilindro 1): defeito elétrico
+P1202 Bico injetor (cilindro 2): defeito elétrico
+P1203 Bico injetor (cilindro 3): defeito elétrico
+P1204 Bico injetor (cilindro 4): defeito elétrico
+P1205 Bico injetor (cilindro 5): defeito elétrico
+P1206 Bico injetor (cilindro 6): defeito elétrico
+P1207 Bico injetor (cilindro 7): defeito elétrico
+P1208 Bico injetor (cilindro 8): defeito elétrico
+P1209 Válvulas de admissão do desligamento de cilindros: curto com o terra
+P1210 Válvulas de admissão do desligamento de cilindros: curto com o positivo
+P1211 Válvulas de admissão do desligamento de cilindros: circuito aberto (fio ou conector solto)
+P1213 Bico injetor (cilindro 1): curto com o positivo
+P1214 Bico injetor (cilindro 2): curto com o positivo
+P1215 Bico injetor (cilindro 3): curto com o positivo
+P1216 Bico injetor (cilindro 4): curto com o positivo
+P1217 Bico injetor (cilindro 5): curto com o positivo
+P1218 Bico injetor (cilindro 6): curto com o positivo
+P1219 Bico injetor (cilindro 7): curto com o positivo
+P1220 Bico injetor (cilindro 8): curto com o positivo
+P1225 Bico injetor (cilindro 1): curto com o terra
+P1226 Bico injetor (cilindro 2): curto com o terra
+P1227 Bico injetor (cilindro 3): curto com o terra
+P1228 Bico injetor (cilindro 4): curto com o terra
+P1229 Bico injetor (cilindro 5): curto com o terra
+P1230 Bico injetor (cilindro 6): curto com o terra
+P1231 Bico injetor (cilindro 7): curto com o terra
+P1232 Bico injetor (cilindro 8): curto com o terra
+P1237 Bico injetor (cilindro 1): circuito aberto (fio ou conector solto)
+P1238 Bico injetor (cilindro 2): circuito aberto (fio ou conector solto)
+P1239 Bico injetor (cilindro 3): circuito aberto (fio ou conector solto)
+P1240 Bico injetor (cilindro 4): circuito aberto (fio ou conector solto)
+P1241 Bico injetor (cilindro 5): circuito aberto (fio ou conector solto)
+P1242 Bico injetor (cilindro 6): circuito aberto (fio ou conector solto)
+P1243 Bico injetor (cilindro 7): circuito aberto (fio ou conector solto)
+P1244 Bico injetor (cilindro 8): circuito aberto (fio ou conector solto)
+P1245 Sensor de início da injeção (agulha do bico): curto com o terra
+P1246 Sensor de início da injeção (agulha do bico): leitura fora do esperado
+P1247 Sensor de início da injeção (agulha do bico): fio interrompido ou em curto
+P1248 Ponto de injeção fora do esperado
+P1249 Sinal de consumo de combustível
+P1250 Nível de combustível: valor baixo demais
+P1251 Solenoide do início da injeção: curto com o positivo
+P1252 Solenoide do início da injeção: fio interrompido ou em curto
+P1253 Sinal de consumo de combustível: curto com o terra
+P1254 Sinal de consumo de combustível: curto com o positivo
+P1255 Sensor de temperatura do motor: curto com o terra
+P1256 Sensor de temperatura do motor: fio interrompido ou em curto
+P1257 Válvula do sistema de arrefecimento: circuito aberto (fio ou conector solto)
+P1258 Válvula do sistema de arrefecimento: curto com o positivo
+P1259 Válvula do sistema de arrefecimento: curto com o terra
+P1280 Válvula de ar dos bicos injetores: valor baixo demais
+P1283 Válvula de ar dos bicos injetores: defeito elétrico
+P1284 Válvula de ar dos bicos injetores: circuito aberto (fio ou conector solto)
+P1285 Válvula de ar dos bicos injetores: curto com o terra
+P1286 Válvula de ar dos bicos injetores: curto com o positivo
+P1287 Válvula de alívio do turbo: circuito aberto (fio ou conector solto)
+P1288 Válvula de alívio do turbo: curto com o positivo
+P1289 Válvula de alívio do turbo: curto com o terra
+P1300 Falha de ignição com pouco combustível no tanque
+P1319 Sensor de detonação 1: curto com o terra
+P1320 Sensor de detonação 2: curto com o terra
+P1321 Sensor de detonação 3: tensão baixa
+P1322 Sensor de detonação 3: tensão alta
+P1323 Sensor de detonação 4: tensão baixa
+P1324 Sensor de detonação 4: tensão alta
+P1325 Controle de detonação (batida de pino) (cilindro 1): chegou ao limite
+P1326 Controle de detonação (batida de pino) (cilindro 2): chegou ao limite
+P1327 Controle de detonação (batida de pino) (cilindro 3): chegou ao limite
+P1328 Controle de detonação (batida de pino) (cilindro 4): chegou ao limite
+P1329 Controle de detonação (batida de pino) (cilindro 5): chegou ao limite
+P1330 Controle de detonação (batida de pino) (cilindro 6): chegou ao limite
+P1331 Controle de detonação (batida de pino) (cilindro 7): chegou ao limite
+P1332 Controle de detonação (batida de pino) (cilindro 8): chegou ao limite
+P1335 Torque do motor passou do limite
+P1336 Torque do motor: ajuste no limite
+P1337 Sensor do comando de válvulas (fase) (banco 1): curto com o terra
+P1338 Sensor do comando de válvulas (fase) (banco 1): fio interrompido ou em curto
+P1339 Sensores do virabrequim e de rotação com conectores trocados
+P1340 Sensores do virabrequim e do comando fora de sincronismo
+P1341 Comando da bobina de ignição 1: curto com o terra
+P1342 Comando da bobina de ignição 1: curto com o positivo
+P1343 Comando da bobina de ignição 2: curto com o terra
+P1345 Comando da bobina de ignição 3: curto com o terra
+P1346 Comando da bobina de ignição 3: curto com o positivo
+P1347 Sensores do virabrequim e do comando fora de sincronismo (banco 2)
+P1348 Comando da bobina de ignição 1: circuito aberto (fio ou conector solto)
+P1349 Comando da bobina de ignição 2: circuito aberto (fio ou conector solto)
+P1350 Comando da bobina de ignição 3: circuito aberto (fio ou conector solto)
+P1355 Circuito de ignição (cilindro 1): circuito aberto (fio ou conector solto)
+P1356 Circuito de ignição (cilindro 1): curto com o positivo
+P1357 Circuito de ignição (cilindro 1): curto com o terra
+P1358 Circuito de ignição (cilindro 2): circuito aberto (fio ou conector solto)
+P1359 Circuito de ignição (cilindro 2): curto com o positivo
+P1360 Circuito de ignição (cilindro 2): curto com o terra
+P1361 Circuito de ignição (cilindro 3): circuito aberto (fio ou conector solto)
+P1362 Circuito de ignição (cilindro 3): curto com o positivo
+P1363 Circuito de ignição (cilindro 3): curto com o terra
+P1364 Circuito de ignição (cilindro 4): circuito aberto (fio ou conector solto)
+P1365 Circuito de ignição (cilindro 4): curto com o positivo
+P1366 Circuito de ignição (cilindro 4): curto com o terra
+P1367 Circuito de ignição (cilindro 5): circuito aberto (fio ou conector solto)
+P1368 Circuito de ignição (cilindro 5): curto com o positivo
+P1369 Circuito de ignição (cilindro 5): curto com o terra
+P1370 Circuito de ignição (cilindro 6): circuito aberto (fio ou conector solto)
+P1371 Circuito de ignição (cilindro 6): curto com o positivo
+P1372 Circuito de ignição (cilindro 6): curto com o terra
+P1373 Circuito de ignição (cilindro 7): circuito aberto (fio ou conector solto)
+P1374 Circuito de ignição (cilindro 7): curto com o positivo
+P1375 Circuito de ignição (cilindro 7): curto com o terra
+P1376 Circuito de ignição (cilindro 8): circuito aberto (fio ou conector solto)
+P1377 Circuito de ignição (cilindro 8): curto com o positivo
+P1378 Circuito de ignição (cilindro 8): curto com o terra
+P1386 Controle de detonação (batida de pino)
+P1387 Sensor de altitude dentro da central do motor
+P1388 Controle da borboleta dentro da central do motor
+P1391 Sensor do comando de válvulas (fase) (banco 2): curto com o terra
+P1392 Sensor do comando de válvulas (fase) (banco 2): fio interrompido ou em curto
+P1393 Comando da bobina de ignição 1: defeito
+P1394 Comando da bobina de ignição 2: defeito
+P1395 Comando da bobina de ignição 3: defeito
+P1396 Roda dentada do sensor de rotação
+P1397 Roda dentada do sensor de rotação: ajuste no limite
+P1398 Sinal de rotação do motor: curto com o terra
+P1399 Sinal de rotação do motor: curto com o positivo
+P1400 Válvula EGR: defeito elétrico
+P1401 Válvula EGR: curto com o terra
+P1402 Válvula EGR: curto com o positivo
+P1403 Fluxo da EGR fora do esperado
+P1404 Ajuste da EGR não realizado
+P1406 Sensor de temperatura da EGR: leitura fora do esperado
+P1407 Sensor de temperatura da EGR: sinal baixo demais
+P1408 Sensor de temperatura da EGR: sinal alto demais
+P1409 Válvula de purga do cânister (vapores do tanque): defeito elétrico
+P1410 Válvula de purga do cânister (vapores do tanque): curto com o positivo
+P1411 Fluxo do ar secundário fora do esperado (banco 2)
+P1412 Sensor de pressão da EGR: sinal baixo demais
+P1413 Sensor de pressão da EGR: sinal alto demais
+P1414 Vazamento no ar secundário (banco 2)
+P1417 Sensor de nível do tanque: sinal baixo demais
+P1418 Sensor de nível do tanque: sinal alto demais
+P1420 Sistema de ar secundário: defeito elétrico
+P1421 Válvula de ar secundário: curto com o terra
+P1422 Válvula de ar secundário: curto com o positivo
+P1423 Fluxo do ar secundário fora do esperado (banco 1)
+P1424 Vazamento no ar secundário (banco 1)
+P1425 Válvula de purga do cânister (vapores do tanque): curto com o terra
+P1426 Válvula de purga do cânister (vapores do tanque): circuito aberto (fio ou conector solto)
+P1432 Válvula de ar secundário: circuito aberto (fio ou conector solto)
+P1433 Relé da bomba de ar secundário: circuito aberto (fio ou conector solto)
+P1434 Relé da bomba de ar secundário: curto com o positivo
+P1435 Relé da bomba de ar secundário: curto com o terra
+P1436 Relé da bomba de ar secundário: defeito elétrico
+P1439 Sensor de posição da válvula EGR: ajuste no limite
+P1440 Válvula EGR: circuito aberto (fio ou conector solto)
+P1441 Válvula EGR: fio interrompido ou em curto
+P1442 Sensor de posição da válvula EGR: sinal alto demais
+P1443 Sensor de posição da válvula EGR: sinal baixo demais
+P1444 Sensor de posição da válvula EGR: leitura fora do esperado
+P1445 Sensor de temperatura do catalisador: leitura fora do esperado
+P1446 Sensor de temperatura do catalisador: curto com o terra
+P1447 Sensor de temperatura do catalisador: fio interrompido ou em curto
+P1448 Sensor de temperatura do catalisador: curto com o terra
+P1449 Sensor de temperatura do catalisador: fio interrompido ou em curto
+P1450 Sistema de ar secundário: curto com o positivo
+P1451 Sistema de ar secundário: curto com o terra
+P1452 Sistema de ar secundário: circuito aberto (fio ou conector solto)
+P1453 Sensor 1 de temperatura do escapamento: fio interrompido ou em curto
+P1454 Sensor 1 de temperatura do escapamento: curto com o terra
+P1455 Sensor 1 de temperatura do escapamento: leitura fora do esperado
+P1456 Controle da temperatura do escapamento (banco 1): chegou ao limite
+P1457 Sensor 2 de temperatura do escapamento: fio interrompido ou em curto
+P1458 Sensor 2 de temperatura do escapamento: curto com o terra
+P1459 Sensor 2 de temperatura do escapamento: leitura fora do esperado
+P1460 Controle da temperatura do escapamento (banco 2): chegou ao limite
+P1461 Controle da temperatura do escapamento (banco 1): leitura fora do esperado
+P1462 Controle da temperatura do escapamento (banco 2): leitura fora do esperado
+P1465 Bomba de aditivo: curto com o positivo
+P1466 Bomba de aditivo: fio interrompido ou em curto
+P1467 Válvula de purga do cânister (vapores do tanque): curto com o positivo
+P1468 Válvula de purga do cânister (vapores do tanque): curto com o terra
+P1469 Válvula de purga do cânister (vapores do tanque): circuito aberto (fio ou conector solto)
+P1470 Bomba de detecção de vazamento do tanque: defeito elétrico
+P1471 Bomba de detecção de vazamento do tanque: curto com o positivo
+P1472 Bomba de detecção de vazamento do tanque: curto com o terra
+P1473 Bomba de detecção de vazamento do tanque: circuito aberto (fio ou conector solto)
+P1475 Bomba de detecção de vazamento do tanque: circuito aberto (fio ou conector solto)
+P1476 Bomba de detecção de vazamento do tanque
+P1477 Bomba de detecção de vazamento do tanque: defeito
+P1478 Mangueira dobrada no sistema de vapores do tanque
+P1500 Relé da bomba de combustível: defeito elétrico
+P1501 Relé da bomba de combustível: curto com o terra
+P1502 Relé da bomba de combustível: curto com o positivo
+P1503 Sinal de carga do alternador: leitura fora do esperado
+P1504 Entrada de ar falsa na admissão
+P1505 Borboleta não fecha por completo
+P1506 Interruptor de marcha lenta da borboleta: fio interrompido ou em curto
+P1507 Ajuste da marcha lenta: chegou ao limite
+P1508 Ajuste da marcha lenta: chegou ao limite
+P1509 Atuador de marcha lenta: defeito elétrico
+P1510 Atuador de marcha lenta: curto com o positivo
+P1511 Válvula do coletor de admissão variável: defeito elétrico
+P1512 Válvula do coletor de admissão variável: curto com o positivo
+P1513 Válvula do coletor de admissão variável: curto com o positivo
+P1514 Válvula do coletor de admissão variável: curto com o terra
+P1515 Válvula do coletor de admissão variável: curto com o terra
+P1516 Válvula do coletor de admissão variável: circuito aberto (fio ou conector solto)
+P1517 Relé principal da injeção: defeito elétrico
+P1518 Relé principal da injeção: curto com o positivo
+P1519 Comando de válvulas variável (banco 1): defeito
+P1520 Válvula do coletor de admissão variável: circuito aberto (fio ou conector solto)
+P1521 Válvula do coletor de admissão variável: defeito elétrico
+P1522 Comando de válvulas variável (banco 2): defeito
+P1523 Sinal de colisão do módulo do airbag: leitura fora do esperado
+P1525 Comando de válvulas variável (banco 1): defeito elétrico
+P1526 Comando de válvulas variável (banco 1): curto com o positivo
+P1527 Comando de válvulas variável (banco 1): curto com o terra
+P1528 Comando de válvulas variável (banco 1): circuito aberto (fio ou conector solto)
+P1529 Comando de válvulas variável: curto com o positivo
+P1530 Comando de válvulas variável: curto com o terra
+P1531 Comando de válvulas variável: circuito aberto (fio ou conector solto)
+P1533 Comando de válvulas variável (banco 2): defeito elétrico
+P1534 Comando de válvulas variável (banco 2): curto com o positivo
+P1535 Comando de válvulas variável (banco 2): curto com o terra
+P1536 Comando de válvulas variável (banco 2): circuito aberto (fio ou conector solto)
+P1537 Solenoide que desliga o motor: defeito
+P1538 Solenoide que desliga o motor: fio interrompido ou em curto
+P1539 Interruptor do pedal da embreagem: defeito
+P1540 Sensor de velocidade do carro: tensão alta
+P1541 Relé da bomba de combustível: circuito aberto (fio ou conector solto)
+P1542 Sensor de posição da borboleta: leitura fora do esperado
+P1543 Sensor de posição da borboleta: sinal baixo demais
+P1544 Sensor de posição da borboleta: sinal alto demais
+P1545 Borboleta eletrônica: defeito
+P1546 Válvula de controle da pressão do turbo: curto com o positivo
+P1547 Válvula de controle da pressão do turbo: curto com o terra
+P1548 Válvula de controle da pressão do turbo: circuito aberto (fio ou conector solto)
+P1549 Válvula de controle da pressão do turbo: fio interrompido ou em curto
+P1550 Pressão do turbo fora do esperado
+P1551 Sensor de pressão atmosférica: curto com o positivo
+P1552 Sensor de pressão atmosférica: fio interrompido ou em curto
+P1553 Relação entre a pressão do ar e a do coletor: leitura fora do esperado
+P1554 Ajuste da borboleta na marcha lenta não concluído
+P1555 Pressão do turbo fora do esperado
+P1556 Pressão do turbo fora do esperado
+P1557 Pressão do turbo fora do esperado
+P1558 Borboleta eletrônica: defeito elétrico
+P1559 Ajuste da borboleta na marcha lenta não concluído
+P1560 Rotação ou velocidade passou do limite
+P1561 Regulador de quantidade da bomba injetora
+P1562 Regulador de quantidade da bomba injetora: chegou ao limite
+P1563 Regulador de quantidade da bomba injetora: chegou ao limite
+P1564 Ajuste da borboleta na marcha lenta não concluído
+P1565 Ajuste da borboleta na marcha lenta não concluído
+P1566 Sinal do compressor do ar-condicionado: leitura fora do esperado
+P1567 Sinal do compressor do ar-condicionado: sem sinal
+P1568 Borboleta na marcha lenta: defeito
+P1569 Botões do piloto automático: defeito
+P1570 Imobilizador bloqueou o motor
+P1571 Válvula do coxim do motor: curto com o positivo
+P1572 Válvula do coxim do motor: curto com o terra
+P1573 Válvula do coxim do motor: circuito aberto (fio ou conector solto)
+P1574 Válvula do coxim do motor
+P1575 Válvula do coxim do motor: curto com o positivo
+P1576 Válvula do coxim do motor: curto com o terra
+P1577 Válvula do coxim do motor: circuito aberto (fio ou conector solto)
+P1578 Válvula do coxim do motor
+P1579 Ajuste da borboleta na marcha lenta não concluído
+P1580 Borboleta eletrônica (banco 1): defeito
+P1581 Ajuste da borboleta na marcha lenta não concluído
+P1582 Ajuste da marcha lenta: ajuste no limite
+P1583 Válvulas do coxim do câmbio: curto com o positivo
+P1584 Válvulas do coxim do câmbio: curto com o terra
+P1585 Válvulas do coxim do câmbio: circuito aberto (fio ou conector solto)
+P1586 Válvula do coxim do motor: curto com o positivo
+P1587 Válvula do coxim do motor: curto com o terra
+P1588 Válvula do coxim do motor: circuito aberto (fio ou conector solto)
+P1600 Alimentação pela chave (linha 15): tensão baixa
+P1602 Alimentação direta da bateria (linha 30): tensão baixa
+P1603 Central do motor com defeito interno
+P1604 Central do motor com defeito interno
+P1605 Sensor de piso irregular: defeito elétrico
+P1607 Painel avisou erro no sinal de velocidade
+P1608 Sensor do ângulo do volante avisou erro
+P1609 Corte de combustível por colisão foi ativado
+P1611 Fio do câmbio para a luz da injeção: curto com o terra
+P1612 Central do motor com codificação errada
+P1613 Fio do câmbio para a luz da injeção: fio interrompido ou em curto
+P1614 Fio do câmbio para a luz da injeção: leitura fora do esperado
+P1615 Sensor de temperatura do óleo do motor: leitura fora do esperado
+P1616 Luz das velas aquecedoras (diesel): curto com o positivo
+P1617 Luz das velas aquecedoras (diesel): fio interrompido ou em curto
+P1618 Relé das velas aquecedoras (diesel): curto com o positivo
+P1619 Relé das velas aquecedoras (diesel): fio interrompido ou em curto
+P1620 Sensor de temperatura do motor: fio interrompido ou em curto
+P1621 Sensor de temperatura do motor: curto com o terra
+P1622 Sensor de temperatura do motor: leitura fora do esperado
+P1623 Rede de comunicação (CAN) entre os módulos
+P1624 Câmbio pediu para acender a luz da injeção
+P1625 Mensagem incoerente do módulo do câmbio
+P1627 Sem comunicação com a bomba injetora
+P1628 Sem comunicação com o controle de distância
+P1629 Sem comunicação com o controle de distância
+P1630 Sensor 1 do pedal do acelerador: sinal baixo demais
+P1631 Sensor 1 do pedal do acelerador: sinal alto demais
+P1632 Sensor 1 do pedal do acelerador: defeito
+P1633 Sensor 2 do pedal do acelerador: sinal baixo demais
+P1634 Sensor 2 do pedal do acelerador: sinal alto demais
+P1635 Sem comunicação com o módulo do ar-condicionado
+P1636 Sem comunicação com o módulo do airbag
+P1637 Sem comunicação com a central de conforto
+P1638 Sem comunicação com o módulo da embreagem
+P1639 Sensores do pedal do acelerador não combinam
+P1640 Central do motor com defeito interno
+P1641 Há falhas gravadas no módulo do ar-condicionado. Leia também esse módulo
+P1642 Há falhas gravadas no módulo do airbag. Leia também esse módulo
+P1643 Há falhas gravadas na central de conforto. Leia também esse módulo
+P1644 Há falhas gravadas no módulo da embreagem. Leia também esse módulo
+P1645 Rede de comunicação (CAN) entre os módulos
+P1646 Há falhas gravadas no módulo da tração integral. Leia também esse módulo
+P1647 Codificação dos módulos não confere
+P1648 Rede de comunicação (CAN) entre os módulos: defeito
+P1649 Sem comunicação com o módulo do ABS
+P1650 Sem comunicação com o painel
+P1651 Rede de comunicação (CAN) entre os módulos
+P1652 Há falhas gravadas no módulo do câmbio. Leia também esse módulo
+P1653 Há falhas gravadas no módulo do ABS. Leia também esse módulo
+P1654 Há falhas gravadas no painel. Leia também esse módulo
+P1655 Há falhas gravadas no controle de distância. Leia também esse módulo
+P1656 Embreagem do compressor do ar-condicionado: curto com o terra
+P1657 Embreagem do compressor do ar-condicionado: curto com o positivo
+P1658 Rede de comunicação (CAN) entre os módulos
+P1676 Luz do acelerador eletrônico (EPC): defeito elétrico
+P1677 Luz do acelerador eletrônico (EPC): curto com o positivo
+P1678 Luz do acelerador eletrônico (EPC): curto com o terra
+P1679 Luz do acelerador eletrônico (EPC): circuito aberto (fio ou conector solto)
+P1681 Programação da central do motor incompleta
+P1684 Programação da central do motor incompleta
+P1686 Programação da central do motor incompleta
+P1690 Luz da injeção: defeito
+P1691 Luz da injeção: circuito aberto (fio ou conector solto)
+P1692 Luz da injeção: curto com o terra
+P1693 Luz da injeção: curto com o positivo
+P1694 Luz da injeção: fio interrompido ou em curto
+P1704 Interruptor de acelerador a fundo (kickdown): defeito
+P1711 Sensor de velocidade da roda 1: leitura fora do esperado
+P1716 Sensor de velocidade da roda 2: leitura fora do esperado
+P1721 Sensor de velocidade da roda 3: leitura fora do esperado
+P1723 Trava da partida: circuito aberto (fio ou conector solto)
+P1724 Trava da partida: curto com o terra
+P1726 Sensor de velocidade da roda 4: leitura fora do esperado
+P1728 Velocidades das rodas diferentes entre si
+P1729 Trava da partida: curto com o positivo
+P1733 Trocas manuais do câmbio (Tiptronic): curto com o terra
+P1739 Trocas manuais do câmbio (Tiptronic): curto com o terra
+P1741 Controle da embreagem do câmbio: ajuste no limite
+P1742 Controle da embreagem do câmbio: ajuste no limite
+P1743 Controle da embreagem do câmbio: sinal alto demais
+P1744 Trocas manuais do câmbio (Tiptronic): curto com o terra
+P1745 Relé do módulo do câmbio: curto com o positivo
+P1746 Relé do módulo do câmbio: defeito
+P1747 Relé do módulo do câmbio: fio interrompido ou em curto
+P1748 Módulo do câmbio com defeito interno
+P1749 Módulo do câmbio com codificação errada
+P1750 Alimentação elétrica da central do motor: valor baixo
+P1751 Alimentação elétrica da central do motor: valor alto
+P1752 Alimentação elétrica da central do motor: defeito
+P1760 Trava da alavanca do câmbio: defeito
+P1761 Trava da alavanca do câmbio: curto com o terra
+P1762 Trava da alavanca do câmbio: curto com o positivo
+P1763 Trava da alavanca do câmbio: circuito aberto (fio ou conector solto)
+P1765 Sensor 2 de pressão hidráulica do câmbio: ajuste no limite
+P1766 Sinal da borboleta parado
+P1767 Sinal da borboleta parado
+P1768 Sensor 2 de pressão hidráulica do câmbio: valor alto demais
+P1769 Sensor 2 de pressão hidráulica do câmbio: valor baixo demais
+P1770 Sinal de carga do motor: leitura fora do esperado
+P1771 Sinal de carga do motor
+P1772 Sinal de carga do motor
+P1773 Sensor 1 de pressão hidráulica do câmbio: valor alto demais
+P1774 Sensor 1 de pressão hidráulica do câmbio: valor baixo demais
+P1775 Sensor 1 de pressão hidráulica do câmbio: ajuste no limite
+P1781 Pedido do câmbio para reduzir o torque do motor: fio interrompido ou em curto
+P1782 Pedido do câmbio para reduzir o torque do motor: curto com o positivo
+P1786 Luz de ré: circuito aberto (fio ou conector solto)
+P1787 Luz de ré: curto com o terra
+P1788 Luz de ré: curto com o positivo
+P1789 O câmbio recebeu um aviso de erro da central do motor
+P1790 Indicador de marcha no painel: circuito aberto (fio ou conector solto)
+P1791 Indicador de marcha no painel: curto com o terra
+P1792 Indicador de marcha no painel: curto com o positivo
+P1793 Sensor de rotação de saída do câmbio: sem sinal
+P1795 Sensor de velocidade do carro: circuito aberto (fio ou conector solto)
+P1796 Sensor de velocidade do carro: curto com o terra
+P1797 Sensor de velocidade do carro: curto com o positivo
+P1798 Sensor de rotação de saída do câmbio: leitura fora do esperado
+P1799 Sensor de rotação de saída do câmbio: valor alto demais
+P1813 Solenoide 1 de pressão do câmbio: defeito elétrico
+P1814 Solenoide 1 de pressão do câmbio: fio interrompido ou em curto
+P1815 Solenoide 1 de pressão do câmbio: curto com o positivo
+P1818 Solenoide 2 de pressão do câmbio: defeito elétrico
+P1819 Solenoide 2 de pressão do câmbio: fio interrompido ou em curto
+P1820 Solenoide 2 de pressão do câmbio: curto com o positivo
+P1823 Solenoide 3 de pressão do câmbio: defeito elétrico
+P1824 Solenoide 3 de pressão do câmbio: fio interrompido ou em curto
+P1825 Solenoide 3 de pressão do câmbio: curto com o positivo
+P1828 Solenoide 4 de pressão do câmbio: defeito elétrico
+P1829 Solenoide 4 de pressão do câmbio: fio interrompido ou em curto
+P1830 Solenoide 4 de pressão do câmbio: curto com o positivo
+P1834 Solenoide 5 de pressão do câmbio: fio interrompido ou em curto
+P1835 Solenoide 5 de pressão do câmbio: curto com o positivo
+P1841 Versões dos módulos não combinam
+P1842 Há falhas gravadas no painel. Leia também esse módulo
+P1843 Há falhas gravadas no controle de distância. Leia também esse módulo
+P1844 Há falhas gravadas na central de conforto. Leia também esse módulo
+P1847 Há falhas gravadas no módulo do ABS. Leia também esse módulo
+P1848 Há falhas gravadas na central do motor. Leia também esse módulo
+P1849 Há falhas gravadas no módulo do câmbio. Leia também esse módulo
+P1850 Sem comunicação com a central do motor
+P1851 Sem comunicação com o módulo do ABS
+P1852 Mensagem incoerente da central do motor
+P1853 Mensagem incoerente do módulo do ABS
+P1854 Rede de comunicação (CAN) entre os módulos
+P1855 Versões dos módulos não combinam
+P1856 O câmbio recebeu um aviso de erro da central do motor
+P1857 O câmbio recebeu um aviso de erro da central do motor
+P1858 O câmbio recebeu um aviso de erro da central do motor
+P1859 O câmbio recebeu um aviso de erro da central do motor
+P1860 O câmbio recebeu um aviso de erro da central do motor
+P1862 Sem comunicação com o painel
+P1863 Sem comunicação com o sensor do ângulo do volante
+P1864 Sem comunicação com o controle de distância
+P1865 Sem comunicação com a central de conforto
+P1866 Rede de comunicação (CAN) entre os módulos
+[CHEVROLET]
+P1031 Aquecimento do sensor de oxigênio antes do catalisador
+P1032 Aquecimento do sensor de oxigênio antes do catalisador
+P1105 Sensor de vácuo
+P1106 Sensor de pressão do coletor (MAP): tensão alta de vez em quando
+P1107 Sensor de pressão do coletor (MAP): tensão baixa de vez em quando
+P1108 Sensores de pressão do ar e do coletor não combinam
+P1111 Sensor de temperatura do ar de admissão: tensão alta de vez em quando
+P1112 Sensor de temperatura do ar de admissão: tensão baixa de vez em quando
+P1113 Válvula do coletor de admissão variável
+P1114 Sensor de temperatura do motor: tensão baixa de vez em quando
+P1115 Sensor de temperatura do motor: tensão alta de vez em quando
+P1116 Sensor de temperatura do motor com sinal instável
+P1117 Sensor de temperatura do motor: leitura fora do esperado, valor baixo
+P1118 Sensor de temperatura do motor: leitura fora do esperado, valor alto
+P1119 Temperaturas do motor e do câmbio não combinam
+P1120 Sensor 1 de posição da borboleta
+P1121 Sensor de posição da borboleta: tensão alta de vez em quando
+P1122 Sensor de posição da borboleta: tensão baixa de vez em quando
+P1125 Sensor do pedal do acelerador
+P1130 Sensor de oxigênio com resposta lenta ou fraca (banco 1, sensor 1)
+P1131 Sensor de oxigênio com resposta lenta ou fraca (banco 1, sensor 2)
+P1132 Sensor de oxigênio com resposta lenta ou fraca (banco 2, sensor 1)
+P1133 Sensor de oxigênio com resposta lenta ou fraca
+P1134 Sensor de oxigênio com resposta lenta ou fraca
+P1135 Sensor de oxigênio indica mistura pobre (banco 1, sensor 1)
+P1136 Sensor de oxigênio indica mistura rica (banco 1, sensor 1)
+P1137 Sensor de oxigênio indica mistura pobre (banco 1, sensor 2)
+P1138 Sensor de oxigênio indica mistura rica (banco 1, sensor 2)
+P1139 Sensor de oxigênio com resposta lenta ou fraca (banco 1, sensor 2)
+P1140 Sensor de oxigênio com resposta lenta ou fraca (banco 1, sensor 2)
+P1141 Tensão média do sensor de oxigênio fora do esperado (banco 1, sensor 2)
+P1143 Sensor de oxigênio indica mistura pobre (banco 1, sensor 3)
+P1144 Sensor de oxigênio indica mistura rica (banco 1, sensor 3)
+P1145 Sensor de oxigênio com resposta lenta ou fraca (banco 1, sensor 3)
+P1153 Sensor de oxigênio com resposta lenta ou fraca
+P1154 Sensor de oxigênio com resposta lenta ou fraca
+P1155 Sensor de oxigênio indica mistura pobre (banco 2, sensor 1)
+P1156 Sensor de oxigênio indica mistura rica (banco 2, sensor 1)
+P1157 Sensor de oxigênio indica mistura pobre (banco 2, sensor 2)
+P1158 Sensor de oxigênio indica mistura rica (banco 2, sensor 2)
+P1159 Sensor de oxigênio com resposta lenta ou fraca (banco 2, sensor 2)
+P1161 Aquecimento do sensor de oxigênio (banco 2, sensor 2)
+P1163 Sensor de oxigênio indica mistura pobre (banco 2, sensor 3)
+P1164 Sensor de oxigênio indica mistura rica (banco 2, sensor 3)
+P1165 Sensor de oxigênio com resposta lenta ou fraca (banco 2, sensor 2)
+P1170 Correção de combustível diferente entre os dois lados do motor
+P1171 Mistura pobre ao acelerar
+P1185 Sensor de temperatura do óleo do motor
+P1186 Sensor de temperatura do óleo do motor: leitura fora do esperado
+P1187 Sensor de temperatura do óleo do motor: tensão baixa
+P1188 Sensor de temperatura do óleo do motor: tensão alta
+P1189 Interruptor de pressão do óleo do motor
+P1190 Entrada de ar falsa na admissão
+P1191 Entrada de ar falsa na admissão
+P1200 Bico injetor
+P1201 Sistema de gás (GNV): leitura fora do esperado
+P1202 Sistema de gás (GNV)
+P1203 Sistema de gás (GNV)
+P1211 Sensor de fluxo de ar: falha de vez em quando, valor alto
+P1212 Sensor de fluxo de ar: falha de vez em quando, valor baixo
+P1214 Ponto de injeção fora do esperado
+P1216 Solenoide de combustível com tempo de resposta fora do esperado
+P1217 Solenoide de combustível com tempo de resposta fora do esperado
+P1218 Calibração da bomba injetora
+P1219 Alimentação do sensor de posição da borboleta
+P1220 Sensor 2 de posição da borboleta
+P1221 Sensores 1 e 2 da borboleta não combinam
+P1222 Bico injetor: falha de vez em quando
+P1225 Bico injetor (cilindro 2): falha de vez em quando
+P1228 Bico injetor (cilindro 3): falha de vez em quando
+P1231 Bico injetor (cilindro 4): falha de vez em quando
+P1234 Bico injetor (cilindro 5): falha de vez em quando
+P1237 Bico injetor (cilindro 6): falha de vez em quando
+P1240 Bico injetor (cilindro 7): falha de vez em quando
+P1243 Bico injetor (cilindro 8): falha de vez em quando
+P1245 Válvula do coletor de admissão variável
+P1257 Pressão do turbo ou compressor acima do normal
+P1258 Motor quente demais: modo de proteção ativado
+P1260 Imobilizador bloqueou o motor
+P1270 Leitura do pedal do acelerador na central do motor
+P1271 Sensores do pedal do acelerador não combinam
+P1272 Sensor 2 do pedal do acelerador
+P1273 Sensor 1 do pedal do acelerador
+P1274 Bicos injetores com fios trocados
+P1275 Sensor 1 do pedal do acelerador
+P1276 Sensor 1 do pedal do acelerador: leitura fora do esperado
+P1277 Sensor 1 do pedal do acelerador: tensão baixa
+P1278 Sensor 1 do pedal do acelerador: tensão alta
+P1280 Sensor 2 do pedal do acelerador
+P1281 Sensor 2 do pedal do acelerador: leitura fora do esperado
+P1282 Sensor 2 do pedal do acelerador: tensão baixa
+P1283 Sensor 2 do pedal do acelerador: tensão alta
+P1285 Sensor 3 do pedal do acelerador
+P1286 Sensor 3 do pedal do acelerador: leitura fora do esperado
+P1287 Sensor 3 do pedal do acelerador: tensão baixa
+P1288 Sensor 3 do pedal do acelerador: tensão alta
+P1300 Módulo de ignição
+P1305 Bobina de ignição 2
+P1310 Bobina de ignição 3
+P1315 Bobina de ignição 4
+P1323 Sensor do virabrequim (rotação) com sinal fraco
+P1324 Rotação na partida: valor baixo demais
+P1335 Sensor do virabrequim (rotação)
+P1336 Aprendizado do sensor do virabrequim não concluído
+P1345 Sensores do virabrequim e do comando fora de sincronismo
+P1346 Sensor do comando de válvulas (fase): leitura fora do esperado
+P1350 Circuito de ignição
+P1351 Circuito de ignição: tensão alta
+P1352 Comando da bobina sem resposta (cilindro 2)
+P1353 Comando da bobina sem resposta (cilindro 3)
+P1354 Comando da bobina sem resposta (cilindro 4)
+P1355 Comando da bobina sem resposta (cilindro 5)
+P1356 Comando da bobina sem resposta (cilindro 6)
+P1357 Comando da bobina sem resposta (cilindro 7)
+P1358 Comando da bobina sem resposta (cilindro 8)
+P1359 Circuito de ignição, grupo A
+P1360 Circuito de ignição, grupo B
+P1361 Circuito de ignição: tensão baixa
+P1362 Comando da bobina sem resposta (cilindro 2)
+P1363 Comando da bobina sem resposta (cilindro 3)
+P1364 Comando da bobina sem resposta (cilindro 4)
+P1365 Comando da bobina sem resposta (cilindro 5)
+P1366 Comando da bobina sem resposta (cilindro 6)
+P1367 Comando da bobina sem resposta (cilindro 7)
+P1368 Comando da bobina sem resposta (cilindro 8)
+P1372 Sensor do virabrequim (rotação): leitura fora do esperado
+P1374 Sensor do virabrequim (rotação)
+P1375 Sensor do virabrequim (rotação): tensão alta
+P1376 Terra da ignição
+P1380 Falha de ignição, sem dados das rodas para confirmar
+P1381 Falha de ignição, sem dados das rodas para confirmar
+P1403 Válvula EGR
+P1404 Válvula EGR
+P1405 Válvula EGR
+P1406 Válvula EGR
+P1407 Entrada de ar no escapamento antes da EGR
+P1408 Sensor de pressão do coletor (MAP)
+P1409 Vácuo da EGR
+P1410 Pressão do tanque fora do esperado
+P1415 Sistema de ar secundário
+P1416 Sistema de ar secundário (banco 1)
+P1418 Relé da bomba de ar secundário: valor alto
+P1420 Sensor de pressão da admissão: tensão baixa
+P1421 Sensor de pressão da admissão: tensão alta
+P1423 Sensor de pressão da admissão: tensão alta
+P1431 Sensor de nível do tanque: leitura fora do esperado
+P1432 Sensor de nível do tanque: tensão baixa
+P1433 Sensor de nível do tanque: tensão alta
+P1441 Vapores do tanque passando com a válvula de purga fechada
+P1450 Sensor de pressão atmosférica
+P1451 Sensor de pressão atmosférica: leitura fora do esperado
+P1460 Controle da ventoinha do radiador
+P1480 Relé da ventoinha 1: valor alto
+P1483 Sistema de arrefecimento do motor: leitura fora do esperado
+P1500 Sinal do motor de partida
+P1501 Sensor de velocidade do carro: falha de vez em quando
+P1502 Imobilizador não reconheceu a chave
+P1503 Imobilizador não reconheceu a chave
+P1504 Saída do sinal de velocidade
+P1508 Marcha lenta abaixo do normal
+P1509 Marcha lenta acima do normal
+P1510 Alimentação elétrica da central do motor
+P1511 Sistema reserva da borboleta eletrônica: leitura fora do esperado
+P1514 Corpo de borboleta: leitura fora do esperado
+P1515 Posição da borboleta eletrônica: leitura fora do esperado
+P1516 Posição da borboleta eletrônica: leitura fora do esperado
+P1517 Módulo da borboleta eletrônica: leitura fora do esperado
+P1518 Comunicação com o módulo da borboleta eletrônica
+P1521 Marcha engatada com o acelerador pressionado
+P1522 Marcha engatada com a rotação alta
+P1523 Borboleta eletrônica não volta à posição de repouso
+P1524 Aprendizado da borboleta não concluído
+P1525 Corpo de borboleta pede limpeza ou revisão
+P1526 Aprendizado da borboleta não concluído
+P1527 Sensor de posição da alavanca do câmbio
+P1528 Regulador do câmbio (governador)
+P1530 Ajuste do ponto de ignição
+P1531 Sensor de temperatura do gás do ar-condicionado: defeito
+P1532 Sensor de temperatura do evaporador do ar-condicionado: tensão baixa
+P1533 Sensor de temperatura do evaporador do ar-condicionado: tensão alta
+P1534 Sensor de temperatura do gás do ar-condicionado: tensão baixa
+P1535 Sensor de temperatura do gás do ar-condicionado
+P1536 Ar-condicionado desligado porque o motor esquentou
+P1537 Pedido de ligar o ar-condicionado: tensão baixa
+P1538 Pedido de ligar o ar-condicionado: tensão alta
+P1539 Embreagem do compressor do ar-condicionado: tensão alta
+P1540 Ar-condicionado com pressão ou temperatura alta demais
+P1541 Ar-condicionado com pressão ou temperatura alta demais
+P1542 Ar-condicionado com pressão ou temperatura alta demais
+P1543 Ar-condicionado com desempenho fraco
+P1544 Gás do ar-condicionado: valor baixo
+P1545 Embreagem do compressor do ar-condicionado
+P1546 Embreagem do compressor do ar-condicionado: tensão baixa
+P1547 Ar-condicionado com desempenho fraco
+P1548 Recirculação do ar
+P1554 Piloto automático: tensão alta
+P1558 Piloto automático: valor baixo
+P1561 Piloto automático
+P1562 Piloto automático
+P1565 Piloto automático
+P1571 Controle de tração: sem sinal
+P1573 Sem comunicação com o módulo do ABS
+P1574 Interruptor do pedal de freio
+P1575 Interruptor do pedal de freio
+P1576 Sensor de vácuo do servofreio: tensão alta
+P1577 Sensor de vácuo do servofreio: tensão baixa
+P1578 Sensor de vácuo do servofreio
+P1579 Marcha engatada com o acelerador pressionado
+P1580 Piloto automático: tensão baixa
+P1581 Piloto automático: tensão alta
+P1582 Piloto automático: tensão baixa
+P1585 Piloto automático
+P1586 Piloto automático
+P1587 Piloto automático: valor baixo
+P1588 Piloto automático: valor alto
+P1599 Motor morreu ou quase morreu
+P1600 Alimentação elétrica da central do motor
+P1602 Sem comunicação com o módulo do ABS
+P1603 Sem comunicação com o módulo do airbag
+P1604 Sem comunicação com o painel
+P1605 Sem comunicação com o módulo do ar-condicionado
+P1609 Sem comunicação com o módulo do ABS
+P1615 Sem comunicação com o imobilizador
+P1617 Sensor de nível do óleo do motor
+P1620 Sensor de nível do líquido de arrefecimento
+P1621 Central do motor com defeito interno
+P1625 Central do motor com defeito interno
+P1626 Imobilizador não reconheceu a chave
+P1627 Central do motor com defeito interno
+P1630 Imobilizador em modo de aprendizado
+P1631 Imobilizador não reconheceu a chave
+P1632 Imobilizador bloqueou o motor
+P1633 Alimentação elétrica da central do motor: tensão baixa
+P1634 Alimentação elétrica da central do motor: tensão baixa
+P1635 Alimentação de 5 V dos sensores, linha 1
+P1636 Central do motor com defeito interno
+P1637 Fio do alternador para a central
+P1638 Fio do alternador para a central
+P1639 Alimentação de 5 V dos sensores, linha 2
+P1643 Saída do sinal de rotação (conta-giros)
+P1645 Válvula de purga do cânister (vapores do tanque)
+P1651 Relé da ventoinha 1
+P1653 Luz de nível do óleo
+P1655 Válvula de purga do cânister (vapores do tanque)
+P1658 Relé da partida
+P1660 Controle da ventoinha do radiador
+P1661 Luz da injeção
+P1662 Piloto automático
+P1663 Luz de troca de óleo
+P1667 Trava da marcha à ré
+P1672 Luz de nível do óleo
+P1673 Luz de temperatura do motor
+P1674 Saída do sinal de rotação (conta-giros)
+P1675 Válvula de respiro do cânister
+P1690 Central do motor com defeito interno
+P1691 Marcador de temperatura do painel: tensão baixa
+P1692 Marcador de temperatura do painel: tensão alta
+P1693 Saída do sinal de rotação (conta-giros): tensão baixa
+P1694 Saída do sinal de rotação (conta-giros): tensão alta
+P1695 Chave com controle remoto: valor baixo
+P1696 Chave com controle remoto: valor alto
+P1700 Câmbio pediu para acender a luz da injeção
+P1701 Câmbio pediu para acender a luz da injeção
+P1740 Pedido do câmbio para reduzir o torque do motor
+P1760 Central do motor ficou sem alimentação
+P1790 Módulo do câmbio com defeito interno
+P1791 Módulo do câmbio com defeito interno
+P1792 Módulo do câmbio com defeito interno
+P1793 Módulo do câmbio com defeito interno
+P1795 Posição da borboleta pela rede de comunicação
+P1800 Relé do módulo do câmbio: circuito aberto (fio ou conector solto)
+P1810 Sensor de posição da alavanca do câmbio
+P1811 Troca de marcha demorada
+P1812 Câmbio superaquecido
+P1814 Conversor de torque forçado
+P1815 Sensor de posição da alavanca do câmbio: leitura fora do esperado
+P1816 Posição da alavanca não confere com a marcha
+P1817 Posição da alavanca não confere com a marcha
+P1818 Posição da alavanca não confere com a marcha
+P1819 Sensor de posição da alavanca do câmbio: leitura fora do esperado
+P1820 Sensor de posição da alavanca do câmbio: valor baixo
+P1822 Sensor de posição da alavanca do câmbio: valor alto
+P1823 Sensor de posição da alavanca do câmbio: valor baixo
+P1825 Sensor de posição da alavanca do câmbio: leitura fora do esperado
+P1826 Sensor de posição da alavanca do câmbio: valor alto
+P1831 Alimentação dos solenoides do câmbio: tensão baixa
+P1833 Alimentação dos solenoides do câmbio: tensão baixa
+P1835 Interruptor de acelerador a fundo (kickdown)
+P1836 Interruptor de acelerador a fundo (kickdown): circuito aberto (fio ou conector solto)
+P1837 Interruptor de acelerador a fundo (kickdown): em curto
+P1842 Solenoide da 1ª para a 2ª marcha: tensão baixa
+P1843 Solenoide da 1ª para a 2ª marcha: tensão alta
+P1844 Pedido do câmbio para reduzir o torque do motor
+P1847 Solenoide da 2ª para a 3ª marcha: tensão alta
+P1850 Solenoide da cinta do câmbio
+P1851 Solenoide da cinta do câmbio: leitura fora do esperado
+P1852 Solenoide da cinta do câmbio: tensão baixa
+P1853 Solenoide da cinta do câmbio: tensão alta
+P1860 Embreagem do conversor de torque: defeito elétrico
+P1864 Embreagem do conversor de torque
+P1868 Óleo do câmbio no fim da vida útil
+P1870 Câmbio patinando
+P1871 Relação de marcha indefinida
+P1875 Interruptor da tração 4x4 reduzida
+P1887 Embreagem do conversor de torque
+P1895 Pedido do câmbio para reduzir o torque do motor
+[FORD]
+P1000 Testes do sistema ainda não concluídos
+P1001 Testes do sistema ainda não concluídos
+P1039 Sinal de velocidade do carro ausente ou errado
+P1051 Sinal do pedal de freio ausente ou errado
+P1100 Sensor de fluxo de ar: falha de vez em quando
+P1101 Sensor de fluxo de ar fora da faixa no teste
+P1108 Luz da bateria: defeito
+P1112 Sensor de temperatura do ar de admissão: falha de vez em quando
+P1116 Sensor de temperatura do motor fora da faixa no teste
+P1117 Sensor de temperatura do motor: falha de vez em quando
+P1118 Sensor de temperatura do ar de admissão: tensão baixa
+P1119 Sensor de temperatura do ar de admissão: tensão alta
+P1120 Sensor de posição da borboleta: leitura fora do esperado
+P1121 Sensores da borboleta e de fluxo de ar não combinam
+P1122 Sensor de posição da borboleta: tensão baixa de vez em quando
+P1123 Borboleta mais aberta que o esperado
+P1124 Sensor de posição da borboleta fora da faixa no teste
+P1125 Sensor de posição da borboleta: falha de vez em quando
+P1127 Escapamento frio: sensor depois do catalisador ainda não testado
+P1128 Sensores de oxigênio antes do catalisador com conectores trocados
+P1129 Sensores de oxigênio depois do catalisador com conectores trocados
+P1130 Sensor de oxigênio antes do catalisador parado, com a correção no limite (banco 1)
+P1131 Sensor de oxigênio antes do catalisador parado, indicando mistura pobre (banco 1)
+P1132 Sensor de oxigênio antes do catalisador parado, indicando mistura rica (banco 1)
+P1133 Controle de combustível puxando para mistura pobre (banco 1)
+P1134 Controle de combustível puxando para mistura rica (banco 1)
+P1135 Sensor A do pedal do acelerador: falha de vez em quando
+P1137 Sensor de oxigênio depois do catalisador parado, indicando mistura pobre (banco 1)
+P1138 Sensor de oxigênio depois do catalisador parado, indicando mistura rica (banco 1)
+P1139 Água no combustível
+P1140 Água no combustível
+P1141 Passagem de combustível restrita: filtro pode estar entupido
+P1142 Passagem de combustível restrita: filtro pode estar entupido
+P1150 Sensor de oxigênio antes do catalisador parado, com a correção no limite (banco 2)
+P1151 Sensor de oxigênio antes do catalisador parado, indicando mistura pobre (banco 2)
+P1152 Sensor de oxigênio antes do catalisador parado, indicando mistura rica (banco 2)
+P1153 Controle de combustível puxando para mistura pobre (banco 2)
+P1154 Controle de combustível puxando para mistura rica (banco 2)
+P1155 Sistema de gás (GNV)
+P1157 Sensor de oxigênio depois do catalisador parado, indicando mistura pobre (banco 2)
+P1158 Sensor de oxigênio depois do catalisador parado, indicando mistura rica (banco 2)
+P1168 Pressão de combustível fora do esperado
+P1169 Pressão de combustível fora do esperado
+P1170 Solenoide que desliga o motor: defeito
+P1174 Sensor do comando de válvulas (fase): defeito
+P1175 Comando de válvulas variável: defeito
+P1180 Alimentação de combustível: valor baixo
+P1181 Alimentação de combustível: valor alto
+P1183 Sensor de temperatura do óleo do motor: defeito
+P1184 Sensor de temperatura do óleo fora da faixa no teste
+P1193 Válvula EGR puxando corrente demais
+P1194 Central do motor com defeito interno
+P1209 Pressão de controle da injeção (diesel): defeito
+P1210 Pressão de controle da injeção (diesel)
+P1211 Pressão de controle da injeção (diesel)
+P1212 Pressão de controle da injeção (diesel)
+P1213 Bico de partida a frio: defeito
+P1214 Sensor B do pedal do acelerador: falha de vez em quando
+P1215 Sensor C do pedal do acelerador: tensão baixa
+P1216 Sensor C do pedal do acelerador: tensão alta
+P1217 Sensor C do pedal do acelerador: falha de vez em quando
+P1220 Borboleta eletrônica: defeito
+P1221 Controle de tração: defeito
+P1223 Sensor B do pedal do acelerador: tensão alta
+P1224 Sensor de posição da borboleta fora da faixa no teste
+P1227 Pressão do turbo ou compressor acima do normal
+P1228 Pressão do turbo abaixo do normal: válvula de alívio aberta
+P1229 Bomba do intercooler: defeito
+P1230 Alimentação da bomba de combustível
+P1232 Alimentação da bomba de combustível: defeito
+P1233 Módulo da bomba de combustível sem comunicação
+P1234 Módulo da bomba de combustível sem comunicação
+P1235 Controle da bomba de combustível: leitura fora do esperado
+P1236 Controle da bomba de combustível: leitura fora do esperado
+P1237 Alimentação da bomba de combustível: defeito
+P1238 Alimentação da bomba de combustível: defeito
+P1244 Sinal de carga do alternador: valor alto
+P1245 Sinal de carga do alternador: valor baixo
+P1246 Sinal de carga do alternador: defeito
+P1247 Pressão do turbo: valor baixo
+P1248 Turbo sem pressão
+P1249 Válvula de controle da pressão do turbo: leitura fora do esperado
+P1252 Sensores do pedal do acelerador não combinam
+P1253 Sensores do pedal do acelerador não combinam
+P1254 Sensores do pedal do acelerador não combinam
+P1255 Sensores do pedal do acelerador não combinam
+P1256 Sensores do pedal do acelerador não combinam
+P1257 Sensores do pedal do acelerador não combinam
+P1258 Sensores do pedal do acelerador não combinam
+P1260 Imobilizador bloqueou o motor
+P1261 Fiação do bico injetor (cilindro 1): em curto
+P1262 Fiação do bico injetor (cilindro 2): em curto
+P1263 Fiação do bico injetor (cilindro 3): em curto
+P1264 Fiação do bico injetor (cilindro 4): em curto
+P1265 Fiação do bico injetor (cilindro 5): em curto
+P1266 Fiação do bico injetor (cilindro 6): em curto
+P1267 Fiação do bico injetor (cilindro 7): em curto
+P1268 Fiação do bico injetor (cilindro 8): em curto
+P1270 Rotação ou velocidade passou do limite
+P1271 Fiação do bico injetor (cilindro 1): circuito aberto (fio ou conector solto)
+P1272 Fiação do bico injetor (cilindro 2): circuito aberto (fio ou conector solto)
+P1273 Fiação do bico injetor (cilindro 3): circuito aberto (fio ou conector solto)
+P1274 Fiação do bico injetor (cilindro 4): circuito aberto (fio ou conector solto)
+P1275 Fiação do bico injetor (cilindro 5): circuito aberto (fio ou conector solto)
+P1276 Fiação do bico injetor (cilindro 6): circuito aberto (fio ou conector solto)
+P1277 Fiação do bico injetor (cilindro 7): circuito aberto (fio ou conector solto)
+P1278 Fiação do bico injetor (cilindro 8): circuito aberto (fio ou conector solto)
+P1280 Pressão de controle da injeção (diesel): leitura fora do esperado, valor baixo
+P1281 Pressão de controle da injeção (diesel): leitura fora do esperado, valor alto
+P1282 Pressão de controle da injeção (diesel)
+P1283 Regulador de pressão da injeção (diesel): defeito
+P1285 Motor superaquecido
+P1286 Tempo de injeção fora do esperado
+P1287 Tempo de injeção fora do esperado
+P1288 Sensor de temperatura do cabeçote fora da faixa no teste
+P1289 Sensor de temperatura do cabeçote fora da faixa no teste
+P1290 Sensor de temperatura do cabeçote fora da faixa no teste
+P1291 Fiação dos bicos injetores (banco 1)
+P1292 Fiação dos bicos injetores (banco 2)
+P1293 Fiação dos bicos injetores (banco 1): circuito aberto (fio ou conector solto)
+P1295 Fiação dos bicos injetores (banco 1)
+P1296 Fiação dos bicos injetores (banco 2)
+P1297 Fiação dos bicos injetores
+P1299 Motor superaquecido
+P1306 Solenoide de redução (kickdown): defeito
+P1307 Solenoide de redução (kickdown): defeito
+P1308 Embreagem do compressor do ar-condicionado: defeito
+P1309 Monitor de falha de ignição desativado
+P1340 Sensor B do comando de válvulas (fase): defeito
+P1352 Bobina de ignição A: defeito
+P1353 Bobina de ignição B: defeito
+P1354 Bobina de ignição C: defeito
+P1355 Bobina de ignição D: defeito
+P1359 Saída de centelha: defeito
+P1360 Bobina de ignição A: defeito
+P1361 Circuito de ignição: tensão baixa
+P1362 Bobina de ignição C: defeito
+P1363 Bobina de ignição D: defeito
+P1364 Bobina de ignição: defeito
+P1365 Bobina de ignição: defeito
+P1369 Luz de temperatura do motor: defeito
+P1380 Comando de válvulas variável: fio interrompido ou em curto
+P1381 Comando de válvulas adiantado demais
+P1383 Comando de válvulas adiantado demais
+P1385 Comando de válvulas variável, solenoide B: defeito
+P1386 Comando de válvulas adiantado demais (banco 2)
+P1388 Comando de válvulas atrasado demais (banco 2)
+P1389 Velas aquecedoras (diesel): tensão baixa
+P1390 Ajuste de octanagem fora da faixa no teste
+P1391 Velas aquecedoras (diesel) (banco 1): tensão baixa
+P1392 Velas aquecedoras (diesel) (banco 1): tensão alta
+P1393 Velas aquecedoras (diesel) (banco 2): tensão baixa
+P1394 Velas aquecedoras (diesel) (banco 2): tensão alta
+P1395 Velas aquecedoras (diesel) (banco 1): defeito
+P1396 Velas aquecedoras (diesel) (banco 2): defeito
+P1397 Tensão elétrica fora da faixa no teste
+P1399 Velas aquecedoras (diesel): tensão alta
+P1400 Sensor de pressão da EGR: tensão baixa
+P1401 Sensor de pressão da EGR: tensão alta
+P1402 Passagem da EGR entupida
+P1403 Mangueiras do sensor de pressão da EGR
+P1405 Mangueiras do sensor de pressão da EGR
+P1406 Mangueiras do sensor de pressão da EGR
+P1407 EGR sem fluxo
+P1408 Fluxo da EGR fora do esperado
+P1409 Vácuo da EGR: defeito
+P1410 Alimentação do sensor de pressão da EGR
+P1411 Fluxo do ar secundário fora do esperado
+P1413 Sistema de ar secundário: tensão baixa
+P1414 Sistema de ar secundário: tensão alta
+P1431 Monitor de falha de ignição desativado
+P1442 Sistema de ar secundário: tensão alta
+P1444 Fluxo de purga dos vapores do tanque: valor baixo
+P1445 Fluxo de purga dos vapores do tanque: valor alto
+P1450 Pressão do tanque fora do esperado
+P1451 Válvula de respiro do cânister: defeito
+P1452 Pressão do tanque fora do esperado
+P1455 Vazamento nos vapores do tanque
+P1457 Pressão do tanque fora do esperado
+P1460 Corte do ar-condicionado em aceleração total: defeito
+P1461 Sensor de pressão do ar-condicionado: tensão baixa
+P1462 Sensor de pressão do ar-condicionado: tensão alta
+P1463 Sensor de pressão do ar-condicionado
+P1465 Embreagem do compressor do ar-condicionado: defeito
+P1466 Sensor de temperatura do gás do ar-condicionado: defeito
+P1469 Ar-condicionado com desempenho fraco
+P1473 Ventoinha do radiador não responde ao comando
+P1474 Controle da ventoinha do radiador
+P1479 Controle da ventoinha do radiador
+P1480 Ventoinha do radiador não responde ao comando
+P1481 Ventoinha do radiador não responde ao comando
+P1483 Ventoinha do radiador puxando corrente demais
+P1485 Válvula EGR: defeito
+P1500 Sensor de velocidade do carro: falha de vez em quando
+P1504 Atuador de marcha lenta: defeito
+P1505 Ajuste da marcha lenta no limite
+P1506 Marcha lenta acima do normal
+P1507 Marcha lenta abaixo do normal
+P1512 Borboletas do coletor de admissão não se movem
+P1513 Borboletas do coletor de admissão não se movem
+P1516 Borboletas do coletor de admissão
+P1517 Borboletas do coletor de admissão
+P1518 Borboletas do coletor de admissão não se movem
+P1519 Borboletas do coletor de admissão não se movem
+P1520 Borboletas do coletor de admissão: defeito
+P1530 Embreagem do compressor do ar-condicionado
+P1534 Corte de combustível por colisão foi ativado
+P1536 Interruptor do freio de mão: defeito
+P1537 Borboletas do coletor de admissão não se movem
+P1538 Borboletas do coletor de admissão não se movem
+P1539 Compressor do ar-condicionado puxando corrente demais
+P1550 Sensor de pressão da direção hidráulica: leitura fora do esperado
+P1565 Piloto automático: leitura fora do esperado, valor alto
+P1566 Piloto automático: leitura fora do esperado, valor baixo
+P1567 Piloto automático
+P1568 Piloto automático não mantém a velocidade
+P1572 Interruptor do pedal de freio: defeito
+P1573 Posição da borboleta não disponível
+P1574 Sensores 1 e 2 da borboleta não combinam
+P1575 Pedal do acelerador fora da faixa no teste
+P1576 Posição do pedal do acelerador não disponível
+P1577 Sensores do pedal do acelerador não combinam
+P1578 Motor entrega menos força que o pedido no acelerador
+P1579 Borboleta eletrônica limitando a força do motor
+P1581 Borboleta eletrônica: defeito
+P1585 Borboleta eletrônica: defeito
+P1586 Posição da borboleta eletrônica: defeito
+P1588 Borboleta eletrônica não volta à posição de repouso
+P1589 Borboleta eletrônica não chega à posição pedida
+P1600 Central do motor ficou sem alimentação
+P1605 Central do motor com defeito interno
+P1635 Medida do pneu ou do diferencial não confere
+P1639 Programação da central do motor incompleta
+P1640 Há falhas gravadas em outro módulo
+P1641 Alimentação da bomba de combustível: defeito
+P1642 Alimentação da bomba de combustível: tensão alta
+P1643 Alimentação da bomba de combustível: tensão baixa
+P1644 Controle da bomba de combustível: defeito
+P1650 Sensor de pressão da direção hidráulica: leitura fora do esperado
+P1651 Sensor de pressão da direção hidráulica: defeito
+P1657 Rede de comunicação (CAN) entre os módulos: defeito
+P1663 Sinal de pedido de combustível: defeito
+P1690 Válvula de controle da pressão do turbo: defeito
+P1700 Câmbio automático com defeito
+P1701 Erro ao engatar a ré
+P1702 Câmbio automático com defeito
+P1703 Interruptor do pedal de freio: leitura fora do esperado
+P1704 Câmbio automático com defeito
+P1705 Sensor de posição da alavanca do câmbio: leitura fora do esperado
+P1706 Velocidade alta com a alavanca em P
+P1709 Interruptor de P/N do câmbio: leitura fora do esperado
+P1710 Câmbio automático com defeito
+P1711 Sensor de temperatura do óleo do câmbio: leitura fora do esperado
+P1712 Pedido do câmbio para reduzir o torque do motor: defeito
+P1713 Sensor de temperatura do óleo do câmbio
+P1714 Solenoide de troca A do câmbio: defeito
+P1715 Solenoide de troca B do câmbio: defeito
+P1716 Solenoide de troca C do câmbio: defeito
+P1717 Solenoide de troca D do câmbio: defeito
+P1718 Sensor de temperatura do óleo do câmbio: leitura fora do esperado, valor alto
+P1720 Sensor de velocidade do carro: defeito
+P1721 Relação da 1ª marcha errada
+P1722 Relação da 2ª marcha errada
+P1723 Relação da 3ª marcha errada
+P1724 Relação da 4ª marcha errada
+P1727 Solenoide de embreagem do câmbio: defeito
+P1728 Câmbio patinando
+P1729 Interruptor da tração 4x4 reduzida
+P1731 Troca da 1ª para a 2ª marcha
+P1732 Troca da 2ª para a 3ª marcha
+P1733 Troca da 3ª para a 4ª marcha
+P1740 Câmbio automático com defeito
+P1741 Embreagem do conversor de torque
+P1742 Embreagem do conversor de torque: defeito
+P1743 Embreagem do conversor de torque: defeito
+P1744 Embreagem do conversor de torque não trava
+P1745 Câmbio automático com defeito
+P1746 Solenoide A de pressão do câmbio: circuito aberto (fio ou conector solto)
+P1747 Solenoide A de pressão do câmbio: em curto
+P1748 Solenoide de pressão do câmbio: defeito
+P1749 Solenoide de pressão do câmbio: valor baixo
+P1751 Solenoide de troca A do câmbio: leitura fora do esperado
+P1754 Solenoide de embreagem do câmbio: defeito
+P1756 Solenoide de troca B do câmbio: leitura fora do esperado
+P1760 Câmbio automático com defeito
+P1761 Solenoide de troca C do câmbio: leitura fora do esperado
+P1766 Solenoide de troca D do câmbio: leitura fora do esperado
+P1767 Embreagem do conversor de torque: defeito
+P1770 Solenoide de embreagem do câmbio: defeito
+P1781 Interruptor da tração 4x4 reduzida: leitura fora do esperado
+P1783 Câmbio superaquecido
+P1784 Defeito mecânico no câmbio
+P1785 Defeito mecânico no câmbio
+P1786 Erro ao reduzir da 3ª para a 2ª marcha
+P1787 Erro ao reduzir da 2ª para a 1ª marcha
+P1788 Solenoide B de pressão do câmbio: circuito aberto (fio ou conector solto)
+P1789 Solenoide B de pressão do câmbio: em curto
+P1795 Interruptor de marcha lenta da borboleta: defeito
+P1804 Luz da tração 4x4: defeito
+P1806 Luz da tração 4x4: curto com o positivo
+P1808 Luz da tração 4x4: defeito
+P1812 Seletor da tração 4x4: defeito
+P1815 Seletor da tração 4x4: curto com o terra
+P1819 Interruptor de P/N do câmbio: curto com o terra
+P1820 Caixa de transferência (tração 4x4): defeito
+P1822 Caixa de transferência (tração 4x4): curto com o positivo
+P1824 Relé da tração 4x4: defeito
+P1828 Caixa de transferência (tração 4x4): defeito
+P1830 Caixa de transferência (tração 4x4): curto com o positivo
+P1832 Bloqueio do diferencial: defeito
+P1834 Bloqueio do diferencial: curto com o positivo
+P1838 Caixa de transferência (tração 4x4): defeito
+P1846 Caixa de transferência (tração 4x4): defeito
+P1850 Caixa de transferência (tração 4x4): defeito
+P1854 Caixa de transferência (tração 4x4): defeito
+P1858 Caixa de transferência (tração 4x4): defeito
+P1866 Caixa de transferência (tração 4x4)
+P1867 Caixa de transferência (tração 4x4): defeito
+P1876 Caixa de transferência (tração 4x4): defeito
+P1877 Caixa de transferência (tração 4x4): curto com o positivo
+P1881 Sensor de nível do líquido de arrefecimento
+P1882 Sensor de nível do líquido de arrefecimento: curto com o terra
+P1883 Sensor de nível do líquido de arrefecimento
+P1884 Luz de nível do líquido de arrefecimento: curto com o terra
+P1891 Caixa de transferência (tração 4x4): circuito aberto (fio ou conector solto)
+P1900 Sensor de rotação de saída do câmbio: falha de vez em quando
+P1901 Sensor de rotação da turbina do câmbio: falha de vez em quando
+P1902 Solenoide de redução (kickdown)
+P1903 Solenoide de redução (kickdown): tensão baixa
+P1904 Solenoide de redução (kickdown): tensão alta
+[HONDA]
+P1106 Sensor de pressão atmosférica: leitura fora do esperado
+P1107 Sensor de pressão atmosférica: tensão baixa
+P1108 Sensor de pressão atmosférica: tensão alta
+P1121 Borboleta mais fechada que o esperado
+P1122 Borboleta mais aberta que o esperado
+P1128 Pressão do coletor (MAP) abaixo do esperado
+P1129 Pressão do coletor (MAP) acima do esperado
+P1162 Sensor de oxigênio (sonda lambda) (banco 1, sensor 1): defeito
+P1163 Sensor de oxigênio com resposta lenta ou fraca (banco 1, sensor 1)
+P1164 Sensor de oxigênio (sonda lambda) (banco 1, sensor 1): defeito
+P1165 Sensor de oxigênio com resposta lenta ou fraca (banco 1, sensor 1)
+P1166 Aquecimento do sensor de oxigênio (banco 1, sensor 1): defeito
+P1167 Aquecimento do sensor de oxigênio (banco 1, sensor 1): defeito
+P1201 Falha de ignição (cilindro 1)
+P1202 Falha de ignição (cilindro 2)
+P1203 Falha de ignição (cilindro 3)
+P1204 Falha de ignição (cilindro 4)
+P1205 Falha de ignição (cilindro 5)
+P1206 Falha de ignição (cilindro 6)
+P1243 Borboleta abre menos que o esperado
+P1244 Borboleta não fecha por completo
+P1246 Sensor 1 do pedal do acelerador: defeito
+P1247 Sensor 2 do pedal do acelerador: defeito
+P1248 Sensores do pedal do acelerador não combinam
+P1253 Sistema VTEC: defeito
+P1259 Sistema VTEC (banco 1)
+P1279 Sistema VTEC (banco 2): defeito
+P1297 Detector de carga elétrica: tensão baixa
+P1298 Detector de carga elétrica: tensão alta
+P1300 Falha de ignição em mais de um cilindro
+P1301 Falha de ignição (cilindro 1)
+P1302 Falha de ignição (cilindro 2)
+P1303 Falha de ignição (cilindro 3)
+P1304 Falha de ignição (cilindro 4)
+P1305 Falha de ignição (cilindro 5)
+P1306 Falha de ignição (cilindro 6)
+P1316 Detecção da tensão das velas
+P1317 Detecção da tensão das velas
+P1318 Detecção da tensão das velas
+P1319 Detecção da tensão das velas
+P1324 Alimentação do sensor de detonação: tensão baixa
+P1336 Sensor do virabrequim (rotação): leitura fora do esperado
+P1337 Sensor do virabrequim (rotação): tensão baixa
+P1359 Sensor do virabrequim com conector solto
+P1361 Sensor do virabrequim (rotação): falha de vez em quando
+P1362 Sensor do virabrequim (rotação): sem sinal
+P1366 Sensor do virabrequim (rotação): falha de vez em quando
+P1367 Sensor do virabrequim (rotação): sem sinal
+P1381 Sensor do comando de válvulas (fase): falha de vez em quando
+P1382 Sensor do comando de válvulas (fase): sem sinal
+P1386 Sensor do comando de válvulas (fase): falha de vez em quando
+P1387 Sensor do comando de válvulas (fase): sem sinal
+P1456 Vazamento nos vapores do tanque
+P1457 Vazamento nos vapores do tanque
+P1459 Fluxo de purga dos vapores do tanque: defeito
+P1491 Válvula EGR abre menos que o esperado
+P1498 Sensor de posição da válvula EGR: tensão alta
+P1508 Atuador de marcha lenta: defeito
+P1519 Atuador de marcha lenta: defeito
+P1607 Central do motor com defeito interno
+P1608 Central do motor com defeito interno
+P1656 Câmbio automático com defeito
+P1705 Sensor de posição da alavanca do câmbio: em curto
+P1706 Sensor de posição da alavanca do câmbio: circuito aberto (fio ou conector solto)
+P1709 Câmbio automático com defeito
+P1738 Câmbio automático com defeito
+P1739 Câmbio automático com defeito
+P1753 Embreagem do conversor de torque: defeito
+P1758 Embreagem do conversor de torque: defeito
+P1768 Câmbio automático com defeito
+P1773 Câmbio automático com defeito
+P1788 Câmbio automático com defeito
+P1793 Câmbio automático com defeito
+P1795 Câmbio automático com defeito
+[TOYOTA]
+P1100 Sensor de pressão atmosférica
+P1120 Sensor do pedal do acelerador
+P1121 Sensor do pedal do acelerador: leitura fora do esperado
+P1125 Motor da borboleta eletrônica
+P1126 Embreagem do compressor do ar-condicionado
+P1127 Alimentação da borboleta eletrônica
+P1128 Motor da borboleta eletrônica travado
+P1129 Borboleta eletrônica
+P1130 Sensor de oxigênio (sonda lambda) (banco 1, sensor 1): leitura fora do esperado
+P1133 Sensor de oxigênio com resposta lenta ou fraca (banco 1, sensor 1)
+P1135 Aquecimento do sensor de oxigênio (banco 1, sensor 1)
+P1150 Sensor de oxigênio (sonda lambda) (banco 1, sensor 2): leitura fora do esperado
+P1153 Sensor de oxigênio com resposta lenta ou fraca (banco 1, sensor 2)
+P1155 Aquecimento do sensor de oxigênio (banco 1, sensor 2)
+P1200 Relé da bomba de combustível
+P1300 Módulo de ignição
+P1305 Módulo de ignição
+P1335 Sensor do virabrequim sem sinal com o motor ligado
+P1349 Comando de válvulas variável
+P1400 Sensor da segunda borboleta
+P1401 Sensor da segunda borboleta: leitura fora do esperado
+P1405 Sensor de pressão do turbo
+P1406 Sensor de pressão do turbo: leitura fora do esperado
+P1410 Sensor de posição da válvula EGR: defeito
+P1411 Sensor de posição da válvula EGR: leitura fora do esperado
+P1500 Sinal do motor de partida
+P1510 Válvula de controle da pressão do turbo
+P1511 Pressão do turbo: valor baixo
+P1512 Pressão do turbo: valor alto
+P1520 Interruptor do pedal de freio: defeito
+P1565 Piloto automático
+P1600 Alimentação elétrica da central do motor: defeito
+P1605 Controle de detonação (batida de pino)
+P1630 Controle de tração
+P1633 Central do motor com defeito interno
+P1652 Atuador de marcha lenta
+P1656 Comando de válvulas variável
+P1658 Válvula de controle da pressão do turbo
+P1661 Válvula EGR
+P1662 Válvula de desvio da EGR
+P1700 Sensor de velocidade do carro: defeito
+P1780 Interruptor de P/N do câmbio
+P1895 Pedido do câmbio para reduzir o torque do motor: defeito
+[NISSAN]
+P1110 Comando de válvulas variável
+P1120 Sensor da segunda borboleta: defeito
+P1126 Válvula termostática
+P1130 Válvula de turbulência da admissão
+P1135 Comando de válvulas variável (banco 2)
+P1140 Sensor do comando de válvulas variável (banco 1)
+P1145 Sensor do comando de válvulas variável (banco 2)
+P1148 Controle da mistura pelo sensor de oxigênio (banco 1)
+P1165 Válvula de turbulência da admissão
+P1168 Controle da mistura pelo sensor de oxigênio (banco 2)
+P1210 Controle de tração: defeito
+P1211 Módulo do ABS
+P1212 Sem comunicação com o módulo do ABS
+P1217 Motor superaquecido
+P1220 Controle da bomba de combustível: defeito
+P1320 Circuito de ignição
+P1335 Sensor do virabrequim (rotação)
+P1336 Sensor do virabrequim (rotação)
+P1400 Válvula EGR
+P1401 Sensor de temperatura da EGR
+P1402 Válvula EGR
+P1440 Pequeno vazamento nos vapores do tanque
+P1441 Válvula de vácuo dos vapores do tanque
+P1443 Válvula de vácuo dos vapores do tanque: defeito
+P1444 Válvula de purga do cânister (vapores do tanque)
+P1445 Válvula de purga do cânister (vapores do tanque)
+P1446 Válvula de respiro do cânister
+P1447 Fluxo de purga dos vapores do tanque
+P1448 Válvula de respiro do cânister: circuito aberto (fio ou conector solto)
+P1464 Terra do sensor de nível do tanque
+P1490 Válvula de vácuo dos vapores do tanque
+P1491 Válvula de vácuo dos vapores do tanque
+P1492 Válvula de purga do cânister (vapores do tanque)
+P1493 Válvula de purga do cânister (vapores do tanque)
+P1550 Embreagem do conversor de torque
+P1701 Correção de combustível
+P1705 Sensor de posição da borboleta
+P1706 Interruptor de P/N do câmbio
+P1760 Solenoide de embreagem do câmbio
+P1781 Interruptor da tração 4x4 reduzida: leitura fora do esperado
+P1783 Sensor de temperatura do óleo do câmbio: tensão alta
+P1788 Solenoide B de pressão do câmbio: circuito aberto (fio ou conector solto)
+P1789 Solenoide B de pressão do câmbio: em curto
+P1792 Sensor de pressão atmosférica
+P1793 Sensor de fluxo de ar
+P1794 Alimentação elétrica da central do motor
+P1795 Interruptor de marcha lenta da borboleta
+P1796 Interruptor de acelerador a fundo (kickdown)
+P1797 Interruptor de P/N do câmbio: fio interrompido ou em curto
+P1798 Sensor de temperatura do motor
+P1900 Sensor de rotação da turbina do câmbio: falha de vez em quando
+P1901 Embreagem do conversor de torque: falha de vez em quando

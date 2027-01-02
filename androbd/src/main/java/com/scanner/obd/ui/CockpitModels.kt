@@ -57,6 +57,8 @@ data class VehicleProfile(
     val displacementLiters: Float? = null,
     val fuelType: FuelType = FuelType.FLEX,
     val cloneCompatMode: Boolean = true,
+    /** null until the owner says it: the maker codes depend on it */
+    val make: CarMake? = null,
 )
 
 @Immutable
@@ -77,6 +79,10 @@ data class DtcEntry(
     val severity: DtcSeverity,
     val freezeFrame: Map<String, String> = emptyMap(),
 )
+
+/** The same fault, told for a brand: only the codes that makers define change. */
+fun DtcEntry.forMake(make: CarMake?): DtcEntry =
+    makerCodeTitle(code, make)?.let { copy(title = it, explanation = faultExplanation(code, make)) } ?: this
 
 @Immutable
 data class ReadinessMonitor(

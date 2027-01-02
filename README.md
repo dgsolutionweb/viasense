@@ -18,6 +18,17 @@
 
 > Os prints usam dados de exemplo: carro, mensagens e viagens são simulados.
 
+## Novidades da versão 3.0.2 beta 8
+
+**Os códigos de falha ficaram mais bem explicados.** Escolha a marca do carro nas configurações, ou na própria falha, e o app mostra o que o código quer dizer para ela.
+
+- 1.325 códigos próprios em português: Volkswagen, Chevrolet, Ford, Honda, Toyota e Nissan
+- Muito mais códigos padrão com explicação, válidos para qualquer marca, inclusive Fiat, Jeep, Hyundai e Renault
+- Botão **Pesquisar código**, que busca o código e a marca no Google
+- Corrigidos títulos que trocavam o comando de válvulas pelo virabrequim
+
+O significado de um código próprio pode mudar conforme o modelo e o ano: confirme com o mecânico antes de trocar peças.
+
 ## Novidades da versão 3.0.2 beta 7
 
 **O Viasense agora se adapta a tablets.** Em pé, o mapa fica em cima, a música e os atalhos embaixo e o menu no rodapé. Deitado, textos, botões e velocímetro ficam maiores.
@@ -56,7 +67,7 @@ Todas as telas têm modo claro e escuro.
 
 - Conexão por Bluetooth clássico ou Bluetooth LE, automática ao abrir o app
 - Velocidade, rotação, temperatura, bateria, carga e acelerador, com caixas que você escolhe
-- Leitura e limpeza de códigos de falha, com explicação e *freeze frame*
+- Leitura e limpeza de códigos de falha, com explicação, significado por marca e *freeze frame*
 - Monitores de prontidão
 - Alertas de temperatura, bateria e outros limites
 - Consumo, autonomia, estatísticas de viagem e teste de desempenho
@@ -97,6 +108,7 @@ Em desenvolvimento. As telas foram testadas em emulador e em celular (as de tabl
 Limitações conhecidas:
 
 - Sem trânsito nem radares.
+- Fiat, Jeep, Hyundai e Renault ainda não têm lista de códigos próprios. Parte dos códigos padrão, a maioria de carroceria, chassi e rede, ainda aparece com título em inglês.
 - O limite de velocidade só aparece nas vias cadastradas no OpenStreetMap e pode estar errado: vale a placa da rua.
 - Sem internet, só o mapa salvo funciona; a busca e novas rotas precisam de conexão.
 - A navegação e as mensagens foram pensadas para o app aberto na tela.
@@ -136,6 +148,7 @@ O app não tem anúncios nem coleta de estatísticas. Algumas funções enviam d
 | Comandos de voz e respostas faladas | Reconhecimento de voz do Google, ou o padrão do aparelho | O áudio do que você fala, conforme o serviço |
 | Resposta de mensagens | O próprio app de mensagens | O texto que você confirmou |
 | YouTube e Spotify | Os próprios sites | O que o site normalmente recebe |
+| Pesquisar código de falha | Google, no navegador | O código e a marca do carro, só quando você toca no botão |
 | Atualização do app | GitHub | Só o pedido da versão mais nova e da lista de mudanças |
 
 As mensagens recebidas ficam só na memória do app: não são gravadas em arquivo nem enviadas a servidores nossos. A leitura em voz alta usa o sintetizador de voz do aparelho.
@@ -150,8 +163,8 @@ O Viasense é um **fork do [AndrOBD](https://github.com/fr3ts0n/AndrOBD)**, de f
 
 Distribuído sob a [GNU GPL v3.0](LICENSE).
 
-Também usa [MapLibre Native](https://github.com/maplibre/maplibre-native), [AndroidX Media3](https://github.com/androidx/media), [usb-serial-for-android](https://github.com/mik3y/usb-serial-for-android) e [SpeedView](https://github.com/anastr/SpeedView). Dados de mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright). Dados de clima por Open-Meteo (CC BY 4.0).
+Também usa [MapLibre Native](https://github.com/maplibre/maplibre-native), [AndroidX Media3](https://github.com/androidx/media), [usb-serial-for-android](https://github.com/mik3y/usb-serial-for-android) e [SpeedView](https://github.com/anastr/SpeedView). Os códigos próprios de cada marca foram traduzidos e adaptados do [dtc-database](https://github.com/Wal33D/dtc-database) ([licença MIT](androbd/src/main/resources/viasense/maker_codes_LICENSE.txt)). Dados de mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright). Dados de clima por Open-Meteo (CC BY 4.0).
 
-WhatsApp, Telegram, Messenger, Signal, YouTube, Spotify, Waze e Google Maps são marcas de seus donos. Este projeto não tem vínculo com eles.
+WhatsApp, Telegram, Messenger, Signal, YouTube, Spotify, Waze, Google Maps e as marcas de carro citadas são marcas de seus donos. Este projeto não tem vínculo com eles.
 
 Para contribuir, leia o [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -1,5 +1,7 @@
 package com.scanner.obd.ui
 
+import android.net.Uri
+import android.content.ActivityNotFoundException
 import android.Manifest
 import android.app.Activity
 import android.app.PictureInPictureParams
@@ -164,6 +166,7 @@ class CockpitActivity : ComponentActivity() {
             var showQuickPanel by remember { mutableStateOf(false) }
             var showClearConfirm by remember { mutableStateOf(false) }
             var showProbeDialog by remember { mutableStateOf<AdapterProbeResult?>(null) }
+            var showMakeDialog by rememberSaveable { mutableStateOf(false) }
             var freezeFrameDtc by remember { mutableStateOf<DtcEntry?>(null) }
 
             multimedia.onShowTab = { selectedTab = it }
@@ -295,6 +298,8 @@ class CockpitActivity : ComponentActivity() {
                                                     onExportPdf = { shareIntent(store.exportPdfIntent("Diagnóstico")) },
                                                     onRequestClearCodes = { showClearConfirm = true },
                                                     onOpenFreezeFrame = { freezeFrameDtc = it },
+                                                    onSearchCode = ::searchWeb,
+                                                    onChooseMake = { showMakeDialog = true },
                                                 )
 
                                                 CockpitTab.MEDIA -> MediaHubScreen(
@@ -529,6 +534,37 @@ class CockpitActivity : ComponentActivity() {
                     )
                 }
 
+                if (showMakeDialog) {
+                    // Wide, so every brand fits without scrolling on a phone in landscape.
+                    FitDialog(
+                        onDismissRequest = { showMakeDialog = false },
+                        properties = DialogProperties(usePlatformDefaultWidth = false),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth(if (LocalScreenFit.current.stacked) 0.88f else 0.68f)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(c.surface)
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 20.dp, vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text("Marca do carro", color = c.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                TextButton(onClick = { showMakeDialog = false }) { Text("Fechar", color = c.accent) }
+                            }
+                            MakeSetting(state.vehicleProfile.make, onChange = {
+                                store.updateVehicleProfile(state.vehicleProfile.copy(make = it))
+                                showMakeDialog = false
+                            })
+                        }
+                    }
+                }
+
                 freezeFrameDtc?.let { dtc ->
                     FitAlertDialog(
                         onDismissRequest = { freezeFrameDtc = null },
@@ -569,6 +605,15 @@ class CockpitActivity : ComponentActivity() {
                     )
                 }
             } }
+        }
+    }
+
+    private fun searchWeb(text: String) {
+        val page = Uri.parse("https://www.google.com/search").buildUpon().appendQueryParameter("q", text).build()
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, page))
+        } catch (_: ActivityNotFoundException) {
+            showToast("Nenhum navegador encontrado neste aparelho.")
         }
     }
 
@@ -1404,6 +1449,9 @@ private fun CockpitSettingsDialog(
                             }
                         }
                     }
+
+                    Text("Marca do carro", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    MakeSetting(state.vehicleProfile.make, onChange = { onUpdateProfile(state.vehicleProfile.copy(make = it)) })
 
                     DisplacementSetting(state.vehicleProfile, onUpdateProfile)
 
