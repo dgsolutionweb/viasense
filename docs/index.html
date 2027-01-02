@@ -37,6 +37,7 @@
   <symbol id="i-wave" viewBox="0 0 24 24"><path d="M1 12h5l3-8 5 16 3-8h6"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 21 12 3l9 18-9-5Z"/></symbol>
   <symbol id="i-microphone" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 </svg>
@@ -58,7 +59,8 @@
       <h1>Seu carro,<br><em>em tempo real.</em></h1>
       <p class="lead">Painel, scanner OBD2 e central multimídia no seu Android. Grátis, em português e sem anúncios.</p>
       <div class="actions">
-        <a class="btn main" href="https://github.com/dgsolutionweb/viasense/releases/latest/download/viasense.apk" download><svg aria-hidden="true"><use href="#download"/></svg><span>Baixar APK <span class="version">v3.0.2-beta.6</span></span></a>
+        <a class="btn main" href="https://github.com/dgsolutionweb/viasense/releases/latest/download/viasense.apk" download><svg aria-hidden="true"><use href="#download"/></svg><span>Baixar APK <span class="version">v3.0.2-beta.7</span></span></a>
+        <a class="btn notes" href="https://github.com/dgsolutionweb/viasense/releases" aria-label="O que mudou nesta versão" title="O que mudou"><svg aria-hidden="true"><use href="#i-notes"/></svg></a>
         <a class="btn" href="#app"><svg aria-hidden="true"><use href="#i-speed"/></svg>Testar painel</a>
       </div>
       <p class="requirements">Android 6+ · instalação direta por APK (fora da Play Store) · leitura do motor requer adaptador ELM327 Bluetooth (mapa e mídia funcionam sem adaptador)</p>
@@ -264,7 +266,7 @@
         <tr><th scope="row">Comandos e respostas por voz</th><td>Reconhecimento de voz do Google, ou o padrão do aparelho</td><td>O áudio do que você fala, conforme o serviço</td></tr>
         <tr><th scope="row">Resposta de mensagens</th><td>O próprio app de mensagens</td><td>O texto que você confirmou</td></tr>
         <tr><th scope="row">YouTube e Spotify</th><td>Os próprios sites</td><td>O que o site normalmente recebe</td></tr>
-        <tr><th scope="row">Atualização do app</th><td>GitHub</td><td>Só o pedido da versão mais nova</td></tr>
+        <tr><th scope="row">Atualização do app</th><td>GitHub</td><td>Só o pedido da versão mais nova e da lista de mudanças</td></tr>
       </tbody>
     </table>
 </details>
@@ -281,7 +283,10 @@ cd viasense
   <section class="closing">
     <div class="wrap">
       <h2>Seu próximo trajeto<br> <em>com o Viasense.</em></h2>
-      <a class="btn main" href="https://github.com/dgsolutionweb/viasense/releases/latest/download/viasense.apk" download><svg aria-hidden="true"><use href="#download"/></svg><span>Baixar APK <span class="version">v3.0.2-beta.6</span></span></a>
+      <div class="actions">
+        <a class="btn main" href="https://github.com/dgsolutionweb/viasense/releases/latest/download/viasense.apk" download><svg aria-hidden="true"><use href="#download"/></svg><span>Baixar APK <span class="version">v3.0.2-beta.7</span></span></a>
+        <a class="btn notes" href="https://github.com/dgsolutionweb/viasense/releases" aria-label="O que mudou nesta versão" title="O que mudou"><svg aria-hidden="true"><use href="#i-notes"/></svg></a>
+      </div>
       <p>Android 6+ · Versão beta · Instalação fora da Play Store</p>
       <p class="safety"><svg aria-hidden="true"><use href="#i-check"/></svg>Configure com o carro parado. Não use o celular ao dirigir. Rotas e limites podem falhar. Siga a sinalização.</p>
     </div>
@@ -289,8 +294,8 @@ cd viasense
 </main>
 <footer class="wrap">
   <nav class="foot" aria-label="Projeto">
-    <a href="https://github.com/dgsolutionweb/viasense/releases/latest/download/viasense.apk" download>Baixar APK · v3.0.2-beta.6</a>
-    <a href="https://github.com/dgsolutionweb/viasense/releases">Versões</a>
+    <a href="https://github.com/dgsolutionweb/viasense/releases/latest/download/viasense.apk" download>Baixar APK · v3.0.2-beta.7</a>
+    <a class="notes" href="https://github.com/dgsolutionweb/viasense/releases">O que mudou</a>
     <a href="https://github.com/dgsolutionweb/viasense">Repositório</a>
     <a href="https://github.com/dgsolutionweb/viasense/issues">Relatar um problema</a>
     <a href="https://github.com/dgsolutionweb/viasense/blob/main/LICENSE">Licença GPL-3.0</a>
@@ -298,6 +303,15 @@ cd viasense
   <p>Versão modificada do <a class="inline" href="https://github.com/fr3ts0n/AndrOBD">AndrOBD</a>, de fr3ts0n e colaboradores. Dados de mapa © colaboradores do <a class="inline" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Clima por Open-Meteo (CC BY 4.0).</p>
   <p>WhatsApp, Telegram, Messenger, Signal, YouTube, Spotify, Waze e Google Maps são marcas de seus donos, sem vínculo com este projeto.</p>
 </footer>
+
+<dialog id="changelog" aria-labelledby="changelog-title">
+  <div class="changelog-head">
+    <h2 id="changelog-title">O que mudou</h2>
+    <button class="icon" aria-label="Fechar"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="releases" tabindex="0" aria-label="Lista de versões"></div>
+  <a class="btn main" href="https://github.com/dgsolutionweb/viasense/releases/latest/download/viasense.apk" download><svg aria-hidden="true"><use href="#download"/></svg>Baixar a versão mais nova</a>
+</dialog>
 
 
 <script src="site.js"></script>

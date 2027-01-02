@@ -318,6 +318,38 @@
     all('h2,.media > div,.evidence,.engine,.chapter-index').forEach(item => observer.observe(item));
   }
 
+  // The same list the app shows. Without it, the link goes on to the releases on GitHub.
+  const changelog = $('#changelog');
+  const fill = releases => $('.releases').replaceChildren(...releases.map(release => {
+    const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+    const article = document.createElement('article');
+    const list = document.createElement('ul');
+    list.append(...release.changes.map(change => make('li', change)));
+    article.append(
+      make('p', 'v' + release.version + ' · ' + release.date.split('-').reverse().join('/')),
+      make('h3', release.title), list
+    );
+    return article;
+  }));
+  all('a.notes').forEach(link => link.addEventListener('click', async event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    try {
+      if (!$('.releases').hasChildNodes()) {
+        const response = await fetch('changelog.json');
+        if (!response.ok) throw new Error(response.status);
+        fill(await response.json());
+      }
+      if (!changelog.open) changelog.showModal();
+      $('.releases').scrollTop = 0;
+    } catch {
+      location.href = link.href;
+    }
+  }));
+  changelog.addEventListener('click', event => {
+    if (event.target === changelog || event.target.closest('button')) changelog.close();
+  });
+
   const copy = document.querySelector('#copy');
   let timer;
   copy.addEventListener('click', async () => {
