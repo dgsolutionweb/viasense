@@ -7,7 +7,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,7 +35,6 @@ import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -55,6 +53,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -110,14 +109,9 @@ fun TopStatusBar(
         state.isConnected -> c.emerald
         else -> c.red
     }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .padding(horizontal = 16.dp),
-    ) {
+    val status: @Composable (Modifier) -> Unit = { place ->
         Row(
-            modifier = Modifier.align(Alignment.CenterStart),
+            modifier = place,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -132,6 +126,9 @@ fun TopStatusBar(
                 color = c.textSecondary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
             )
             if (showBattery && state.batteryV > 5f) {
                 Spacer(modifier = Modifier.width(6.dp))
@@ -149,7 +146,23 @@ fun TopStatusBar(
                 )
             }
         }
+    }
+    val bar = Modifier
+        .fillMaxWidth()
+        .height(48.dp)
+        .padding(horizontal = 16.dp)
 
+    // standing up the buttons take most of the width: the name gives way, and the dock below has the time
+    if (LocalScreenFit.current.stacked) {
+        Row(bar, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            status(Modifier.weight(1f))
+            trailing()
+        }
+        return
+    }
+
+    Box(bar) {
+        status(Modifier.align(Alignment.CenterStart))
         if (showClock) {
             Text(
                 text = state.currentTime,
@@ -250,14 +263,6 @@ fun SideDock(
     onOpenQuickPanel: () -> Unit,
 ) {
     val c = CockpitTokens.colors
-    val dockItems = listOf(
-        CockpitTab.COCKPIT to Icons.Outlined.Home,
-        CockpitTab.PANEL to Icons.Outlined.Dashboard,
-        CockpitTab.SCANNER to Icons.Outlined.DirectionsCar,
-        CockpitTab.MEDIA to Icons.Outlined.MusicNote,
-        CockpitTab.PHONE to Icons.Outlined.Call,
-        CockpitTab.TRIP to Icons.Outlined.Route,
-    )
     Surface(
         color = c.navBar,
         modifier = Modifier
@@ -273,84 +278,14 @@ fun SideDock(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                // Top: Clock + OBD status dot
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable(onClick = onOpenQuickPanel)
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        text = state.currentTime,
-                        color = c.textPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        style = TextStyle(fontFeatureSettings = "tnum"),
-                    )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    when {
-                                        state.sourceMode == DataSourceMode.GPS_MULTIMEDIA -> if (state.gpsReady) c.emerald else c.accent
-                                        state.isConnected -> c.emerald
-                                        else -> c.red
-                                    },
-                                ),
-                        )
-                        Text(
-                            text = if (state.batteryV > 5f) "${formatDecimal(state.batteryV)}V" else state.sourceMode.badge,
-                            color = c.textSecondary,
-                            fontSize = 9.5.sp,
-                            style = TextStyle(fontFeatureSettings = "tnum"),
-                        )
-                    }
-                }
+                DockClock(state, onOpenQuickPanel)
 
                 // Middle: Navigation icons (large touch targets for driving)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    dockItems.forEach { (tab, icon) ->
-                        val isSelected = tab == selectedTab
-                        val tint = if (isSelected) c.accent else c.textSecondary
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(if (isSelected) c.accentSoft else Color.Transparent)
-                                .clickable { onSelect(tab) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(icon, tab.label, tint = tint, modifier = Modifier.size(22.dp))
-                            if (tab == CockpitTab.SCANNER && state.dtcCodes.isNotEmpty()) {
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(top = 6.dp, end = 6.dp)
-                                        .size(16.dp)
-                                        .clip(CircleShape)
-                                        .background(c.amber),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = state.dtcCodes.size.toString(),
-                                        color = Color(0xFF1F1300),
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    dockItems().forEach { (tab, icon) -> DockButton(tab, icon, state, tab == selectedTab) { onSelect(tab) } }
                 }
 
                 // Bottom: App Drawer + Quick Controls
@@ -402,93 +337,119 @@ fun SideDock(
     }
 }
 
+/** Time and connection; touching it opens the quick panel. */
 @Composable
-fun BottomNavBar(
-    selectedTab: CockpitTab,
-    dtcCount: Int,
-    onSelect: (CockpitTab) -> Unit,
-) {
+private fun DockClock(state: CockpitUiState, onOpenQuickPanel: () -> Unit) {
     val c = CockpitTokens.colors
-    Surface(
-        color = c.navBar,
-        modifier = Modifier.fillMaxWidth(),
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onOpenQuickPanel)
+            .padding(horizontal = 6.dp, vertical = 4.dp),
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = state.currentTime,
+            color = c.textPrimary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            style = TextStyle(fontFeatureSettings = "tnum"),
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(c.border),
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(
+                        when {
+                            state.sourceMode == DataSourceMode.GPS_MULTIMEDIA -> if (state.gpsReady) c.emerald else c.accent
+                            state.isConnected -> c.emerald
+                            else -> c.red
+                        },
+                    ),
             )
-            Row(
+            Text(
+                text = if (state.batteryV > 5f) "${formatDecimal(state.batteryV)}V" else state.sourceMode.badge,
+                color = c.textSecondary,
+                fontSize = 9.5.sp,
+                style = TextStyle(fontFeatureSettings = "tnum"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun DockButton(tab: CockpitTab, icon: ImageVector, state: CockpitUiState, isSelected: Boolean, onClick: () -> Unit) {
+    val c = CockpitTokens.colors
+    val tint = if (isSelected) c.accent else c.textSecondary
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (isSelected) c.accentSoft else Color.Transparent)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, tab.label, tint = tint, modifier = Modifier.size(22.dp))
+        if (tab == CockpitTab.SCANNER && state.dtcCodes.isNotEmpty()) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .align(Alignment.TopEnd)
+                    .padding(top = 6.dp, end = 6.dp)
+                    .size(16.dp)
+                    .clip(CircleShape)
+                    .background(c.amber),
+                contentAlignment = Alignment.Center,
             ) {
-                CockpitTab.entries.forEach { tab ->
-                    val isSelected = tab == selectedTab
-                    val color = if (isSelected) c.accent else c.textSecondary
-                    val icon = when (tab) {
-                        CockpitTab.COCKPIT -> Icons.Outlined.Speed
-                        CockpitTab.PANEL -> Icons.Outlined.Dashboard
-                        CockpitTab.SCANNER -> Icons.Outlined.DirectionsCar
-                        CockpitTab.MEDIA -> Icons.Outlined.MusicNote
-                        CockpitTab.PHONE -> Icons.Outlined.Call
-                        CockpitTab.TRIP -> Icons.Outlined.Route
-                        CockpitTab.APPS -> Icons.Outlined.Apps
-                    }
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clickable(
-                                indication = null,
-                                interactionSource = remember { MutableInteractionSource() },
-                                onClick = { onSelect(tab) },
-                            ),
-                    ) {
-                        if (isSelected) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopCenter)
-                                    .width(96.dp)
-                                    .height(2.5.dp)
-                                    .background(c.accent),
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.align(Alignment.Center),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(7.dp),
-                        ) {
-                            Box {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = tab.label,
-                                    tint = color,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                if (tab == CockpitTab.SCANNER && dtcCount > 0) {
-                                    Box(
-                                        modifier = Modifier
-                                            .align(Alignment.TopEnd)
-                                            .size(6.dp)
-                                            .clip(CircleShape)
-                                            .background(c.amber),
-                                    )
-                                }
-                            }
-                            Text(
-                                text = tab.label,
-                                color = color,
-                                fontSize = 13.sp,
-                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                            )
-                        }
-                    }
-                }
+                Text(
+                    text = state.dtcCodes.size.toString(),
+                    color = Color(0xFF1F1300),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun dockItems(): List<Pair<CockpitTab, ImageVector>> {
+    val context = LocalContext.current
+    val calls = remember { canMakeCalls(context) }
+    return listOfNotNull(
+        CockpitTab.COCKPIT to Icons.Outlined.Home,
+        CockpitTab.PANEL to Icons.Outlined.Dashboard,
+        CockpitTab.SCANNER to Icons.Outlined.DirectionsCar,
+        CockpitTab.MEDIA to Icons.Outlined.MusicNote,
+        if (calls) CockpitTab.PHONE to Icons.Outlined.Call else null,
+        CockpitTab.TRIP to Icons.Outlined.Route,
+    )
+}
+
+/** The side dock laid along the bottom, for a tablet standing up. */
+@Composable
+fun BottomDock(
+    state: CockpitUiState,
+    selectedTab: CockpitTab,
+    onSelect: (CockpitTab) -> Unit,
+    onOpenQuickPanel: () -> Unit,
+) {
+    val c = CockpitTokens.colors
+    Column(Modifier.fillMaxWidth().background(c.navBar)) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
+        Row(
+            modifier = Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            DockClock(state, onOpenQuickPanel)
+            dockItems().forEach { (tab, icon) -> DockButton(tab, icon, state, tab == selectedTab) { onSelect(tab) } }
+            DockButton(CockpitTab.APPS, Icons.Outlined.Apps, state, selectedTab == CockpitTab.APPS) { onSelect(CockpitTab.APPS) }
+            TopIconButton(Icons.Outlined.Settings, "Painel Rápido", onClick = onOpenQuickPanel)
         }
     }
 }
@@ -969,9 +930,12 @@ fun QuickThemeAndSettingsIcons(
         tint = if (hasAlert) c.amber else c.textSecondary,
         onClick = onOpenAlerts,
     )
-    TopIconButton(
-        icon = Icons.Outlined.Settings,
-        contentDescription = "Configurações",
-        onClick = onOpenSettings,
-    )
+    // standing up the bar is tight, and the quick panel in the dock below leads to the settings too
+    if (!LocalScreenFit.current.stacked) {
+        TopIconButton(
+            icon = Icons.Outlined.Settings,
+            contentDescription = "Configurações",
+            onClick = onOpenSettings,
+        )
+    }
 }

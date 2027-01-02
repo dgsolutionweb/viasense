@@ -5,7 +5,7 @@
 <h1 align="center">Viasense</h1>
 
 <p align="center">
-  Painel, mapa e diagnóstico do seu carro no celular: scanner OBD2 e central multimídia. Android, em português, sem anúncios e de código aberto.
+  Painel, mapa e diagnóstico do seu carro no celular ou tablet: scanner OBD2 e central multimídia. Android, em português, sem anúncios e de código aberto.
 </p>
 
 <p align="center">
@@ -18,7 +18,23 @@
 
 > Os prints usam dados de exemplo: carro, mensagens e viagens são simulados.
 
-## Telas
+## Novidades da versão 3.0.2 beta 7
+
+**O Viasense agora se adapta a tablets.** Em pé, o mapa fica em cima, a música e os atalhos embaixo e o menu no rodapé. Deitado, textos, botões e velocímetro ficam maiores.
+
+| Início | Escolha de rota | Painel |
+|---|---|---|
+| ![Início no tablet em pé](docs/screenshots/tablet-inicio.png) | ![Rotas no tablet em pé](docs/screenshots/tablet-rotas.png) | ![Painel no tablet em pé](docs/screenshots/tablet-painel.png) |
+
+![Tablet deitado, com velocidade, mapa e música lado a lado](docs/screenshots/tablet-deitado.png)
+
+- Botão **O que mudou** no app e no site, para ler as novidades antes de atualizar
+- Tablets que não fazem ligação não mostram o botão de telefone
+- Corrigido o erro que podia fechar o app no Android 6
+
+As mudanças de todas as versões estão em [Releases](https://github.com/dgsolutionweb/viasense/releases).
+
+## Telas no celular
 
 Todas as telas têm modo claro e escuro.
 
@@ -72,10 +88,11 @@ O app usa as notificações do celular e o botão de responder delas, por isso p
 
 - Modo claro, escuro ou automático
 - Ícone e cor da sua posição no mapa
+- Layout próprio para tablet em pé e deitado, e para tela dividida
 
 ## Estado do projeto
 
-Em desenvolvimento. As telas foram testadas em emulador e em celular; a leitura com adaptador já foi testada em um carro real (VW Up TSI), onde o código de falha ajudou a achar uma bobina com defeito, mas **ainda foi testada em poucos carros**. Relatos são muito bem-vindos.
+Em desenvolvimento. As telas foram testadas em emulador e em celular (as de tablet, só em emulador); a leitura com adaptador já foi testada em um carro real (VW Up TSI), onde o código de falha ajudou a achar uma bobina com defeito, mas **ainda foi testada em poucos carros**. Relatos são muito bem-vindos.
 
 Limitações conhecidas:
 
@@ -119,7 +136,7 @@ O app não tem anúncios nem coleta de estatísticas. Algumas funções enviam d
 | Comandos de voz e respostas faladas | Reconhecimento de voz do Google, ou o padrão do aparelho | O áudio do que você fala, conforme o serviço |
 | Resposta de mensagens | O próprio app de mensagens | O texto que você confirmou |
 | YouTube e Spotify | Os próprios sites | O que o site normalmente recebe |
-| Atualização do app | GitHub | Só o pedido da versão mais nova |
+| Atualização do app | GitHub | Só o pedido da versão mais nova e da lista de mudanças |
 
 As mensagens recebidas ficam só na memória do app: não são gravadas em arquivo nem enviadas a servidores nossos. A leitura em voz alta usa o sintetizador de voz do aparelho.
 

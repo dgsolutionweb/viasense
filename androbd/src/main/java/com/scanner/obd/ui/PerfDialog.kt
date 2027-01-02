@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -63,7 +62,7 @@ fun PerfDialog(speed: () -> Double?, usesScanner: Boolean, onDismiss: () -> Unit
         }
     }
 
-    AlertDialog(
+    FitAlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
         text = {

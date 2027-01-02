@@ -14,14 +14,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,9 +39,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import com.scanner.obd.update.AppUpdater
+import com.scanner.obd.update.ReleaseMark
+import com.scanner.obd.update.ReleaseNotes
 import com.scanner.obd.update.UpdateState
 import com.scanner.obd.update.readableVersion
+import com.scanner.obd.update.releaseMark
 
 /** The version a notice is about, or null when there is nothing to tell. */
 private fun UpdateState.newTag(): String? = when (this) {
@@ -73,6 +83,7 @@ fun UpdateNotice() {
                 update.message(), color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
+            WhatsNewButton()
             UpdateButton(update)
             BigIconButton(Icons.Rounded.Close, "Agora não", size = 22.dp) { dismissed = tag }
         }
@@ -93,7 +104,75 @@ fun UpdateSetting(modifier: Modifier = Modifier) {
             Text("Viasense ${readableVersion(AppUpdater.installedVersion)}", color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Text(update.message(), color = c.textSecondary, fontSize = 13.sp, lineHeight = 17.sp)
         }
+        WhatsNewButton()
         UpdateButton(update)
+    }
+}
+
+/** Opens the list of changes, to read before deciding to update. */
+@Composable
+private fun WhatsNewButton() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    BigIconButton(Icons.AutoMirrored.Outlined.Article, "O que mudou", size = 24.dp) { open = true }
+    if (open) WhatsNewDialog { open = false }
+}
+
+@Composable
+private fun WhatsNewDialog(onDismiss: () -> Unit) {
+    val c = CockpitTokens.colors
+    val update by AppUpdater.state.collectAsState()
+    var attempt by remember { mutableIntStateOf(0) }
+    var loading by remember { mutableStateOf(true) }
+    var releases by remember { mutableStateOf<List<ReleaseNotes>?>(null) }
+    LaunchedEffect(attempt) {
+        loading = true
+        releases = AppUpdater.changelog()
+        loading = false
+    }
+    FitDialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
+            Modifier.padding(16.dp).widthIn(max = 560.dp).fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp)).background(c.surface).padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("O que mudou", color = c.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                if (update.newTag() != null) UpdateButton(update)
+                BigIconButton(Icons.Rounded.Close, "Fechar", size = 22.dp, onClick = onDismiss)
+            }
+            val notes = releases
+            when {
+                notes != null -> LazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    items(notes) { Release(it) }
+                }
+                loading -> Text("Carregando...", color = c.textSecondary, fontSize = 14.sp, modifier = Modifier.padding(vertical = 24.dp))
+                else -> Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Não foi possível carregar. Confira a internet.", color = c.textSecondary, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    TextAction("Tentar de novo") { attempt++ }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Release(notes: ReleaseNotes) {
+    val c = CockpitTokens.colors
+    Column(Modifier.fillMaxWidth().padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("${readableVersion(notes.version)} · ${notes.date}", color = c.textSecondary, fontSize = 13.sp)
+            when (releaseMark(notes.version, AppUpdater.installedVersion)) {
+                ReleaseMark.NEW -> StatusBadge("Nova", c.emerald, c.emeraldSoft)
+                ReleaseMark.INSTALLED -> StatusBadge("Instalada", c.textSecondary, c.surfaceElevated)
+                ReleaseMark.OLDER -> Unit
+            }
+        }
+        Text(notes.title, color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        notes.changes.forEach { change ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("•", color = c.textSecondary, fontSize = 14.sp, lineHeight = 20.sp)
+                Text(change, color = c.textPrimary, fontSize = 14.sp, lineHeight = 20.sp)
+            }
+        }
     }
 }
 

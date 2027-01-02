@@ -131,10 +131,15 @@ fun MultimediaHomeScreen(
                 state,
                 onClick = { actions.navigate(CockpitTab.PANEL) },
                 modifier = Modifier.padding(start = 10.dp, end = 10.dp, bottom = 8.dp),
+                stacked = LocalScreenFit.current.stacked,
             )
         }
 
         Crossfade(style, Modifier.weight(1f), animationSpec = tween(180, easing = EaseOut), label = "home style") { shown ->
+            if (LocalScreenFit.current.stacked) {
+                StackedHome(shown, state, map, hub, web, trip, actions, onToggleMap)
+                return@Crossfade
+            }
             Row(
                 modifier = Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, bottom = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -176,6 +181,66 @@ fun MultimediaHomeScreen(
                             NowPlayingWidget(state, hub, web, actions, Modifier.weight(0.62f))
                             Shortcuts(actions, Modifier.weight(0.38f))
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The same three homes for a tablet standing up: the big piece across the top, the rest in two columns. */
+@Composable
+private fun StackedHome(
+    style: HomeStyle,
+    state: CockpitUiState,
+    map: MapController,
+    hub: PlayerHub,
+    web: WebTabs,
+    trip: TripController,
+    actions: MultimediaActions,
+    onToggleMap: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, bottom = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        val bottomRow = Modifier.fillMaxWidth()
+        val gap = Arrangement.spacedBy(10.dp)
+        when (style) {
+            HomeStyle.MAP -> {
+                MapPanel(map, state, actions.launchWaze, actions.launchMaps, Modifier.weight(0.68f).fillMaxWidth(), trip = trip, onToggleExpanded = onToggleMap)
+                Row(bottomRow.weight(0.32f), horizontalArrangement = gap) {
+                    SideColumn(0.5f) { NowPlayingWidget(state, hub, web, actions, Modifier.weight(1f)) }
+                    SideColumn(0.5f) {
+                        MessageOrWeather(state, actions, Modifier.weight(0.5f))
+                        Shortcuts(actions, Modifier.weight(0.5f))
+                    }
+                }
+            }
+            HomeStyle.COCKPIT -> {
+                MapPanel(map, state, actions.launchWaze, actions.launchMaps, Modifier.weight(0.55f).fillMaxWidth(), showSpeed = false, trip = trip, onToggleExpanded = onToggleMap)
+                Row(bottomRow.weight(0.45f), horizontalArrangement = gap) {
+                    SideColumn(0.5f) {
+                        SpeedWidget(state, actions, Modifier.weight(1f))
+                        TripPills(state)
+                    }
+                    SideColumn(0.5f) {
+                        NowPlayingWidget(state, hub, web, actions, Modifier.weight(0.64f))
+                        Shortcuts(actions, Modifier.weight(0.36f))
+                    }
+                }
+            }
+            HomeStyle.WIDGETS -> {
+                SpeedWidget(state, actions, Modifier.weight(0.5f))
+                TripPills(state)
+                Row(bottomRow.weight(0.5f), horizontalArrangement = gap) {
+                    SideColumn(0.5f) {
+                        ClockWidget(Modifier.weight(0.6f))
+                        MessageOrWeather(state, actions, Modifier.weight(0.4f))
+                    }
+                    SideColumn(0.5f) {
+                        NowPlayingWidget(state, hub, web, actions, Modifier.weight(0.6f))
+                        Shortcuts(actions, Modifier.weight(0.4f))
                     }
                 }
             }
@@ -302,8 +367,10 @@ private fun MessageOrWeather(state: CockpitUiState, actions: MultimediaActions, 
 @Composable
 private fun Shortcuts(actions: MultimediaActions, modifier: Modifier) {
     val c = CockpitTokens.colors
+    val context = LocalContext.current
+    val calls = remember { canMakeCalls(context) }
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Shortcut("Telefone", Icons.Outlined.Call, c.accent) { actions.navigate(CockpitTab.PHONE) }
+        if (calls) Shortcut("Telefone", Icons.Outlined.Call, c.accent) { actions.navigate(CockpitTab.PHONE) }
         Shortcut("YouTube", Icons.Outlined.SmartDisplay, c.red, actions.openYouTube)
         Shortcut("Apps", Icons.Outlined.Apps, c.accent) { actions.navigate(CockpitTab.APPS) }
     }

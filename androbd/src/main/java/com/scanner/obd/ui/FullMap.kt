@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -106,6 +107,9 @@ fun nowPlaying(state: CockpitUiState, hub: PlayerHub, web: WebTabs, actions: Mul
     }
 }
 
+/** What the route card takes at the foot of the map on a tablet standing up. */
+private val STACKED_PREVIEW_HEIGHT = 320.dp
+
 /** The map over the whole screen, with a slim bar below it so nothing covers the streets. */
 @Composable
 fun FullMapScreen(
@@ -121,9 +125,15 @@ fun FullMapScreen(
     val phase = trip.phase
     // the route is framed in the part of the map the panel does not cover
     val covered = with(LocalDensity.current) { (TRIP_PANEL_WIDTH + 24.dp).roundToPx() }
-    DisposableEffect(covered, phase) {
-        map.coveredLeft = if (phase == TripPhase.IDLE) 0 else covered
-        onDispose { map.coveredLeft = 0 }
+    val stacked = LocalScreenFit.current.stacked
+    val coveredBelow = with(LocalDensity.current) { (STACKED_PREVIEW_HEIGHT + 24.dp).roundToPx() }
+    DisposableEffect(covered, coveredBelow, phase, stacked) {
+        map.coveredLeft = if (phase == TripPhase.IDLE || stacked) 0 else covered
+        map.coveredBottom = if (phase == TripPhase.PREVIEW && stacked) coveredBelow else 0
+        onDispose {
+            map.coveredLeft = 0
+            map.coveredBottom = 0
+        }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -135,7 +145,7 @@ fun FullMapScreen(
                     expanded = true, onToggleExpanded = onCollapse,
                 )
                 // above the map's own buttons would cover streets, so it sits beside the search box
-                if (state.usesCar) {
+                if (state.usesCar && !stacked) {
                     CarStrip(
                         state,
                         onClick = { actions.navigate(CockpitTab.PANEL) },
@@ -162,10 +172,15 @@ fun FullMapScreen(
                     }
                     TripPhase.PREVIEW -> TripPreview(
                         trip, actions.launchWaze, actions.launchMaps,
-                        Modifier.align(Alignment.TopStart).padding(12.dp),
+                        if (stacked) {
+                            Modifier.align(Alignment.BottomStart).padding(12.dp).fillMaxWidth().height(STACKED_PREVIEW_HEIGHT)
+                        } else {
+                            Modifier.align(Alignment.TopStart).padding(12.dp)
+                        },
                     )
                     TripPhase.NAVIGATING -> {
-                        TurnBanner(trip, Modifier.align(Alignment.TopStart).padding(12.dp))
+                        // leaves the corner to the button that closes the map
+                        TurnBanner(trip, Modifier.align(Alignment.TopStart).padding(12.dp).then(if (stacked) Modifier.padding(end = 60.dp).fillMaxWidth() else Modifier))
                         TripBar(
                             trip, showRecenter = !map.following, onRecenter = { map.recenter() },
                             modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp),
@@ -173,6 +188,9 @@ fun FullMapScreen(
                     }
                     TripPhase.SEARCHING -> Unit
                 }
+            }
+            if (state.usesCar && stacked) {
+                CarStrip(state, onClick = { actions.navigate(CockpitTab.PANEL) }, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), stacked = true)
             }
             MapBar(state, nowPlaying(state, hub, web, actions), actions)
         }
@@ -193,13 +211,15 @@ fun FullMapScreen(
 @Composable
 private fun MapBar(state: CockpitUiState, playing: NowPlaying, actions: MultimediaActions) {
     val c = CockpitTokens.colors
+    val context = LocalContext.current
+    val calls = remember { canMakeCalls(context) }
     Row(
         modifier = Modifier.fillMaxWidth().height(68.dp).background(c.surface).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         BarButton(Icons.Outlined.Apps, "Apps") { actions.navigate(CockpitTab.APPS) }
-        BarButton(Icons.Outlined.Call, "Telefone") { actions.navigate(CockpitTab.PHONE) }
+        if (calls) BarButton(Icons.Outlined.Call, "Telefone") { actions.navigate(CockpitTab.PHONE) }
         BarButton(Icons.Outlined.Notifications, "Avisos", actions.openAlerts)
         BarButton(Icons.Outlined.Mic, "Assistente de voz", actions.openVoice)
 
@@ -240,7 +260,8 @@ private fun MapBar(state: CockpitUiState, playing: NowPlaying, actions: Multimed
             BarButton(Icons.Outlined.SkipNext, "Próxima", playing.next)
         }
 
-        Column(
+        // standing up the cover says what is playing; a few letters of the name would not
+        if (LocalScreenFit.current.stacked) Spacer(Modifier.weight(1f)) else Column(
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 8.dp)

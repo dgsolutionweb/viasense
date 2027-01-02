@@ -1,0 +1,74 @@
+[
+  {
+    "version": "3.0.2-beta.7",
+    "date": "2027-01-02",
+    "title": "Feito também para tablet",
+    "changes": [
+      "Tablet em pé: mapa em cima, música e atalhos embaixo e menu no rodapé",
+      "Tablet deitado: textos, botões e velocímetro maiores",
+      "Mapa em pé com a rota em um cartão embaixo e a busca em lista",
+      "Tablets que não fazem ligação não mostram mais o botão de telefone",
+      "Novo botão \"O que mudou\", para ver as novidades antes de atualizar",
+      "Corrigido o erro que podia fechar o app no Android 6"
+    ]
+  },
+  {
+    "version": "3.0.2-beta.6",
+    "date": "2026-12-29",
+    "title": "Ajustes de leitura",
+    "changes": [
+      "Textos que apareciam cortados foram corrigidos",
+      "O tema Elétrico saiu: ficam os modos claro, escuro e automático"
+    ]
+  },
+  {
+    "version": "3.0.2-beta.5",
+    "date": "2026-12-29",
+    "title": "Consumo e relatório mais corretos",
+    "changes": [
+      "Consumo instantâneo só com o carro andando, e a média conta a marcha lenta",
+      "Cilindrada informada por você nas configurações, sem valor inventado",
+      "O tempo de viagem começa quando o carro anda",
+      "Orientação conforme o código de falha",
+      "O Bluetooth é encerrado ao desconectar, o que economiza bateria"
+    ]
+  },
+  {
+    "version": "3.0.2-beta.4",
+    "date": "2026-12-29",
+    "title": "Conexão automática e mapa sem internet",
+    "changes": [
+      "Conecta sozinho ao último adaptador ao abrir o app",
+      "Mostra o limite de velocidade da via, onde o OpenStreetMap tem essa informação",
+      "Salva 20 km de mapa em volta de você para usar sem internet",
+      "Guarda onde o carro foi estacionado"
+    ]
+  },
+  {
+    "version": "3.0.2-beta.3",
+    "date": "2026-12-29",
+    "title": "Atualização pelo próprio app",
+    "changes": [
+      "Um botão baixa a versão nova e abre a instalação",
+      "Corrigida a conexão com o adaptador que ficava caindo e voltando"
+    ]
+  },
+  {
+    "version": "3.0.2-beta.2",
+    "date": "2026-12-28",
+    "title": "Acabamento visual",
+    "changes": [
+      "O motor fica destacado no desenho do carro quando há falha",
+      "Textos em português revisados",
+      "Rotas parecidas ficaram mais fáceis de diferenciar"
+    ]
+  },
+  {
+    "version": "3.0.2-beta.1",
+    "date": "2026-12-28",
+    "title": "Primeira versão beta",
+    "changes": [
+      "Primeiro APK para baixar pelo site"
+    ]
+  }
+]

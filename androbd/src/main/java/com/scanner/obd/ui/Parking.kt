@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -68,7 +67,7 @@ fun ParkingDialog(trip: TripController, onDismiss: () -> Unit) {
     val c = CockpitTokens.colors
     val context = LocalContext.current
     var car by remember { mutableStateOf(Parking.last(context)) }
-    Dialog(onDismissRequest = onDismiss) {
+    FitDialog(onDismissRequest = onDismiss) {
         Column(
             Modifier.width(420.dp).clip(RoundedCornerShape(16.dp)).background(c.surface).padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),

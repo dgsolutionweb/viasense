@@ -134,6 +134,37 @@ fun MediaHubScreen(
             )
         }
     }
+    if (LocalScreenFit.current.stacked) {
+        Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth().height(60.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                MediaSource.entries.forEach { item ->
+                    val selected = item == source
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .pressable { onSelectSource(item) }
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (selected) c.accentSoft else c.surface),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(item.icon, null, tint = if (selected) c.accent else c.textSecondary, modifier = Modifier.size(20.dp))
+                        Text(
+                            item.label,
+                            color = if (selected) c.textPrimary else c.textSecondary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth()) { content() }
+        }
+        return
+    }
     Row(modifier = Modifier.fillMaxSize().padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(
             modifier = Modifier.width(112.dp).fillMaxHeight(),
@@ -352,8 +383,8 @@ private fun MusicLibrary(hub: PlayerHub) = PermissionGate(
         val list = songs
         if (!playback.hasTrack && !list.isNullOrEmpty()) hub.play(list, 0) else hub.toggle()
     }
-    Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        CockpitCard(modifier = Modifier.weight(0.44f).fillMaxHeight()) {
+    TwoPanes(firstShare = 0.44f, modifier = Modifier.fillMaxSize(), spacing = 10.dp, first = { pane ->
+        CockpitCard(modifier = pane) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -381,11 +412,12 @@ private fun MusicLibrary(hub: PlayerHub) = PermissionGate(
             }
         }
 
+    }, second = { pane ->
         val list = songs
-        Box(modifier = Modifier.weight(0.56f).fillMaxHeight()) {
+        Box(modifier = pane) {
             when {
                 list == null -> CenterNote("Lendo músicas...")
-                list.isEmpty() -> CenterNote("Nenhuma música no aparelho.\nUse YouTube, YT Music ou Spotify ao lado.")
+                list.isEmpty() -> CenterNote("Nenhuma música no aparelho.\nUse YouTube, YT Music ou Spotify ${sourcesPlace()}.")
                 else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     itemsIndexed(list, key = { _, t -> t.id }) { index, track ->
                         val current = playback.uri == track.uri
@@ -411,7 +443,7 @@ private fun MusicLibrary(hub: PlayerHub) = PermissionGate(
                 }
             }
         }
-    }
+    })
 }
 
 @Composable
@@ -479,6 +511,10 @@ fun RoundControl(icon: ImageVector, label: String, size: Int, background: Color,
     }
 }
 
+/** Where the list of sources is, seen from the empty list. */
+@Composable
+private fun sourcesPlace() = if (LocalScreenFit.current.stacked) "acima" else "ao lado"
+
 @Composable
 private fun CenterNote(text: String) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -504,7 +540,7 @@ private fun VideoLibrary(moving: Boolean, onStartVideo: () -> Unit) = Permission
         val list = videos
         when {
             list == null -> CenterNote("Lendo vídeos...")
-            list.isEmpty() -> CenterNote("Nenhum vídeo no aparelho.\nUse o YouTube ao lado.")
+            list.isEmpty() -> CenterNote("Nenhum vídeo no aparelho.\nUse o YouTube ${sourcesPlace()}.")
             else -> LazyVerticalGrid(
                 columns = GridCells.Adaptive(180.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

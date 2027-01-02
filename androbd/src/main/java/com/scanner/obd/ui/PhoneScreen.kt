@@ -142,8 +142,8 @@ fun PhoneScreen(onDial: (String) -> Unit) {
     }
     val missing = remember(permissionRound) { PhoneBook.permissions.any { !MediaLibrary.has(context, it) } }
 
-    Row(modifier = Modifier.fillMaxSize().padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Column(modifier = Modifier.weight(0.58f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    TwoPanes(firstShare = 0.58f, stackedFirstShare = 0.55f, modifier = Modifier.fillMaxSize().padding(10.dp), spacing = 10.dp, first = { pane ->
+        Column(modifier = pane, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 PhoneTab.entries.forEach { item ->
                     val selected = item == tab
@@ -248,7 +248,8 @@ fun PhoneScreen(onDial: (String) -> Unit) {
             }
         }
 
-        CockpitCard(modifier = Modifier.weight(0.42f).fillMaxHeight()) {
+    }, second = { pane ->
+        CockpitCard(modifier = pane) {
             Column(modifier = Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth().height(44.dp),
@@ -303,7 +304,7 @@ fun PhoneScreen(onDial: (String) -> Unit) {
                 }
             }
         }
-    }
+    })
 }
 
 @Composable

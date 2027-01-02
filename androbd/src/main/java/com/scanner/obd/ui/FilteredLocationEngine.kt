@@ -1,5 +1,6 @@
 package com.scanner.obd.ui
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.location.Location
 import android.os.Looper
@@ -8,7 +9,11 @@ import org.maplibre.android.location.engine.LocationEngineCallback
 import org.maplibre.android.location.engine.LocationEngineRequest
 import org.maplibre.android.location.engine.LocationEngineResult
 
-/** The map's own location engine, with the bearing of every fix replaced by a steady one. */
+/**
+ * The map's own location engine, with the bearing of every fix replaced by a steady one.
+ * The map only turns it on after checking the location permission.
+ */
+@SuppressLint("MissingPermission")
 class FilteredLocationEngine(
     private val source: LocationEngine,
     private val streetHeading: (Location) -> Float?,

@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.PictureInPictureParams
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
@@ -41,7 +42,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -77,7 +77,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -147,6 +146,10 @@ class CockpitActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         hideSystemBars()
+        // phones stay lying down; a tablet may be mounted standing up
+        if (resources.configuration.smallestScreenWidthDp >= 600) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+        }
 
         store = CockpitStore(applicationContext)
         multimedia = Multimedia(this, store)
@@ -168,7 +171,7 @@ class CockpitActivity : ComponentActivity() {
                 if (multimedia.hub.playback.isPlaying) multimedia.web.pauseAll()
             }
 
-            CockpitTheme(darkTheme = state.isDarkTheme) {
+            CockpitTheme(darkTheme = state.isDarkTheme) { FitScreen {
                 val c = CockpitTokens.colors
 
                 when {
@@ -252,12 +255,13 @@ class CockpitActivity : ComponentActivity() {
                                     store.startNewTrip()
                                     showToast("Nova viagem salva e reiniciada.")
                                 }
+                                val stacked = LocalScreenFit.current.stacked
                                 Column(modifier = Modifier.fillMaxSize()) {
                                     if (!mapExpanded) UpdateNotice()
                                     Row(
                                         modifier = Modifier.weight(1f).fillMaxWidth(),
                                     ) {
-                                        if (!mapFullScreen) SideDock(
+                                        if (!mapFullScreen && !stacked) SideDock(
                                             state = state,
                                             selectedTab = selectedTab,
                                             onSelect = { selectedTab = it },
@@ -329,6 +333,12 @@ class CockpitActivity : ComponentActivity() {
                                             }
                                         }
                                     }
+                                    if (!mapFullScreen && stacked) BottomDock(
+                                        state = state,
+                                        selectedTab = selectedTab,
+                                        onSelect = { selectedTab = it },
+                                        onOpenQuickPanel = { showQuickPanel = true },
+                                    )
                                 }
                             }
                         }
@@ -462,7 +472,7 @@ class CockpitActivity : ComponentActivity() {
                 }
 
                 showProbeDialog?.let { res ->
-                    AlertDialog(
+                    FitAlertDialog(
                         onDismissRequest = { showProbeDialog = null },
                         containerColor = c.surface,
                         title = {
@@ -487,7 +497,7 @@ class CockpitActivity : ComponentActivity() {
                 }
 
                 if (showClearConfirm) {
-                    AlertDialog(
+                    FitAlertDialog(
                         onDismissRequest = { showClearConfirm = false },
                         containerColor = c.surface,
                         title = {
@@ -520,7 +530,7 @@ class CockpitActivity : ComponentActivity() {
                 }
 
                 freezeFrameDtc?.let { dtc ->
-                    AlertDialog(
+                    FitAlertDialog(
                         onDismissRequest = { freezeFrameDtc = null },
                         containerColor = c.surface,
                         title = {
@@ -558,7 +568,7 @@ class CockpitActivity : ComponentActivity() {
                         },
                     )
                 }
-            }
+            } }
         }
     }
 
@@ -576,7 +586,8 @@ class CockpitActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        if (!isInPictureInPictureMode) {
+        // Android 6 has no mini window, nor the question
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !isInPictureInPictureMode) {
             store.stop()
             // the microphone is not ours in the background
             multimedia.talk.close()
@@ -738,13 +749,13 @@ private fun QuickControlPanelDialog(
     var volume by remember { mutableFloatStateOf(initialVolume) }
     var brightness by remember { mutableFloatStateOf(initialBrightness) }
 
-    Dialog(
+    FitDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth(0.68f)
+                .fillMaxWidth(if (LocalScreenFit.current.stacked) 0.88f else 0.68f)
                 .clip(RoundedCornerShape(20.dp))
                 .background(c.surface)
                 .padding(horizontal = 20.dp, vertical = 16.dp),
@@ -1135,7 +1146,7 @@ private fun AlertsConfigDialog(
     var maxSpeed by remember { mutableIntStateOf(thresholds.maxSpeedKmh) }
     var sound by remember { mutableStateOf(thresholds.soundEnabled) }
 
-    AlertDialog(
+    FitAlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
         title = {
@@ -1248,13 +1259,13 @@ private fun CockpitSettingsDialog(
 ) {
     val c = CockpitTokens.colors
     val scroll = rememberScrollState()
-    Dialog(
+    FitDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth(0.86f)
+                .fillMaxWidth(if (LocalScreenFit.current.stacked) 0.94f else 0.86f)
                 .clip(RoundedCornerShape(20.dp))
                 .background(c.surface)
                 .padding(horizontal = 18.dp, vertical = 14.dp),
@@ -1271,15 +1282,9 @@ private fun CockpitSettingsDialog(
                 }
             }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(scroll),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                // Left column: Connection & data source
+            val connection: @Composable (Modifier) -> Unit = { place ->
                 Column(
-                    modifier = Modifier.weight(1f),
+                    modifier = place,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text("Conexão direta ELM327", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -1353,10 +1358,12 @@ private fun CockpitSettingsDialog(
                         }
                     }
                 }
+            }
 
-                // Right column: Clone compat, fuel, theme, media & classic fallback
+            // Clone compat, fuel, theme, media & classic fallback
+            val preferences: @Composable (Modifier) -> Unit = { place ->
                 Column(
-                    modifier = Modifier.weight(1f),
+                    modifier = place,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Row(
@@ -1486,6 +1493,19 @@ private fun CockpitSettingsDialog(
 
                     OfflineMapSetting()
                     UpdateSetting()
+                }
+            }
+
+            val body = Modifier.fillMaxWidth().verticalScroll(scroll)
+            if (LocalScreenFit.current.stacked) {
+                Column(body, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    connection(Modifier.fillMaxWidth())
+                    preferences(Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(body, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    connection(Modifier.weight(1f))
+                    preferences(Modifier.weight(1f))
                 }
             }
         }

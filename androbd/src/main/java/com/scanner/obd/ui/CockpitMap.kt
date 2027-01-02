@@ -99,8 +99,12 @@ class MapController(context: Context, lifecycle: Lifecycle) {
     /** called when the user holds a finger on a spot of the map */
     var onLongPress: ((Double, Double) -> Unit)? = null
 
-    /** space, in pixels, covered by a panel on the left side of the map */
+    /** space, in pixels, covered by a panel on the left side or at the foot of the map */
     var coveredLeft = 0
+    var coveredBottom = 0
+
+    /** The camera keeps the margins of the last framing, which would push the car up the screen. */
+    private var framedAbovePanel = false
 
     init {
         OfflineMaps.prepare(appContext) {
@@ -239,7 +243,8 @@ class MapController(context: Context, lifecycle: Lifecycle) {
         val bounds = LatLngBounds.Builder().also { builder -> points.forEach { builder.include(LatLng(it.first, it.second)) } }.build()
         val side = (view.width / 12).coerceAtLeast(40)
         val edge = (view.height / 8).coerceAtLeast(40)
-        target.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 0.0, 0.0, side + coveredLeft, edge, side, edge), 600)
+        target.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 0.0, 0.0, side + coveredLeft, edge, side, edge + coveredBottom), 600)
+        framedAbovePanel = coveredBottom > 0
     }
 
     fun refreshLocation() {
@@ -290,8 +295,13 @@ class MapController(context: Context, lifecycle: Lifecycle) {
     }
 
     fun recenter() {
-        val location = map?.locationComponent ?: return
+        val target = map ?: return
+        val location = target.locationComponent
         if (!location.isLocationComponentActivated) return
+        if (framedAbovePanel) {
+            framedAbovePanel = false
+            target.moveCamera(CameraUpdateFactory.paddingTo(0.0, 0.0, 0.0, 0.0))
+        }
         location.setCameraMode(CameraMode.TRACKING_GPS, 600L, if (navigating) 17.0 else 16.0, null, if (navigating) 55.0 else 45.0, null)
         following = true
     }

@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONException
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -174,6 +176,23 @@ object AppUpdater {
 
     private fun clearDownloads(context: Context, keep: File?) {
         folder(context).listFiles()?.filter { it != keep }?.forEach { it.delete() }
+    }
+
+    /** What every version brought, newest first, or null when it could not be read. */
+    suspend fun changelog(): List<ReleaseNotes>? = withContext(Dispatchers.IO) {
+        try {
+            val connection = connect("$RELEASES/latest/download/changelog.json")
+            try {
+                if (connection.responseCode != 200) throw IOException("HTTP ${connection.responseCode}")
+                parseChangelog(connection.inputStream.bufferedReader().use { it.readText() })
+            } finally {
+                connection.disconnect()
+            }
+        } catch (_: IOException) {
+            null
+        } catch (_: JSONException) {
+            null
+        }
     }
 
     /** GitHub redirects "latest" to the newest release; unlike its API, this has no hourly limit. */

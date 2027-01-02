@@ -18,6 +18,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Message
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import com.fr3ts0n.ecu.gui.androbd.CommService
 import com.fr3ts0n.ecu.gui.androbd.MainActivity
 import com.fr3ts0n.ecu.gui.androbd.ObdCommFactory
@@ -162,7 +163,7 @@ class ObdConnectionService : Service() {
                 userRequestedStop = true
                 mainHandler.removeCallbacks(reconnectRunnable)
                 stopCurrentComm()
-                stopForeground(STOP_FOREGROUND_REMOVE)
+                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
 
@@ -170,7 +171,7 @@ class ObdConnectionService : Service() {
                 userRequestedStop = true
                 mainHandler.removeCallbacks(reconnectRunnable)
                 stopCurrentComm()
-                stopForeground(STOP_FOREGROUND_REMOVE)
+                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
         }

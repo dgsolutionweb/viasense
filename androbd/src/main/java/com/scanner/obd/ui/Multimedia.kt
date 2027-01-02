@@ -133,6 +133,7 @@ class Multimedia(private val activity: ComponentActivity, private val store: Coc
     }
 
     private fun call(name: String) {
+        if (!canMakeCalls(activity)) return toast("Este aparelho não faz ligações.")
         val matches = PhoneBook.contacts(activity).filter { matchesQuery(it.name, it.number, name) }
         val exact = matches.filter { stripAccents(it.name.lowercase()) == stripAccents(name) }
         val chosen = exact.firstOrNull() ?: matches.singleOrNull()
@@ -211,7 +212,7 @@ class Multimedia(private val activity: ComponentActivity, private val store: Coc
         when (wanted) {
             "youtube" -> return showSource(MediaSource.YOUTUBE)
             "spotify" -> if (store.openAppByPackage("com.spotify.music")) return else return showSource(MediaSource.SPOTIFY)
-            "telefone" -> return onShowTab(CockpitTab.PHONE)
+            "telefone" -> if (canMakeCalls(activity)) return onShowTab(CockpitTab.PHONE)
             "musica", "musicas" -> return showSource(MediaSource.MUSIC)
         }
         val apps = installedApps(activity)

@@ -120,7 +120,7 @@ private fun IconAction(icon: ImageVector, label: String, tint: Color = CockpitTo
 }
 
 @Composable
-private fun TextAction(
+internal fun TextAction(
     label: String,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
@@ -199,7 +199,8 @@ fun TripSearch(trip: TripController, onWaze: (String) -> Unit) {
             }
         }
 
-        val suggesting = typing && query.isNotBlank()
+        // lying down the keyboard leaves room for one row; standing up the full list fits above it
+        val suggesting = typing && query.isNotBlank() && !LocalScreenFit.current.stacked
         if (suggesting) {
             if (trip.busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 2.dp).height(2.dp), color = c.accent, trackColor = c.surface)
             trip.message?.let { Text(it, color = c.amber, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp)) }

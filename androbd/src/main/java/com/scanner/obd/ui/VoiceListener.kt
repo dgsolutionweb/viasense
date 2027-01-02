@@ -34,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 
 /** One spoken sentence at a time. */
 class VoiceListener(private val context: Context) {
@@ -127,7 +126,7 @@ private fun googleRecognizer(context: Context): ComponentName? =
 fun VoiceDialog(listener: VoiceListener) {
     if (!listener.listening) return
     val c = CockpitTokens.colors
-    Dialog(onDismissRequest = listener::cancel) {
+    FitDialog(onDismissRequest = listener::cancel) {
         Column(
             modifier = Modifier.widthIn(max = 420.dp).clip(RoundedCornerShape(24.dp)).background(c.surface).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

@@ -581,58 +581,60 @@ fun LivePanelScreen(
                 },
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                CockpitCard(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 10.dp, bottom = 4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text("Velocidade", color = c.textPrimary, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
-                        ArcSpeedGauge(
-                            value = state.speedKmh,
-                            maxValue = 220,
-                            unit = "km/h",
-                            valueFontSize = 44,
-                            showMinMaxLabels = true,
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                                .padding(horizontal = 10.dp),
-                        )
-                    }
-                }
+            TwoPanes(
+                firstShare = 2f / 2.95f,
+                stackedFirstShare = 0.45f,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                spacing = 10.dp,
+                first = { pane ->
+                    Row(pane, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CockpitCard(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(top = 10.dp, bottom = 4.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Text("Velocidade", color = c.textPrimary, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+                                ArcSpeedGauge(
+                                    value = state.speedKmh,
+                                    maxValue = 220,
+                                    unit = "km/h",
+                                    valueFontSize = 44,
+                                    showMinMaxLabels = true,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp),
+                                )
+                            }
+                        }
 
-                CockpitCard(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 10.dp, bottom = 4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text("Rotação", color = c.textPrimary, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
-                        ArcRpmGauge(
-                            rpm = state.rpm,
-                            maxRpm = state.maxRpm,
-                            segmented = true,
-                            valueFontSize = 36,
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                                .padding(horizontal = 10.dp),
-                        )
+                        CockpitCard(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(top = 10.dp, bottom = 4.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Text("Rotação", color = c.textPrimary, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+                                ArcRpmGauge(
+                                    rpm = state.rpm,
+                                    maxRpm = state.maxRpm,
+                                    segmented = true,
+                                    valueFontSize = 36,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp),
+                                )
+                            }
+                        }
                     }
-                }
-
+                },
                 // four boxes the driver can choose
-                PanelSlots(state, Modifier.weight(0.95f).fillMaxHeight())
-            }
+                second = { pane -> PanelSlots(state, pane) },
+            )
 
             // Inline alert banner: emerald when OK, amber/red when an alert is active
             val alert = state.activeAlert
@@ -734,306 +736,304 @@ fun ScannerScreen(
             }
         }
 
-        Row(
+        TwoPanes(
+            firstShare = 0.61f,
+            stackedFirstShare = 0.55f,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            // Left panel (~61%)
-            Column(
-                modifier = Modifier
-                    .weight(0.61f)
-                    .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CockpitCard(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Icon(
-                            imageVector = when {
-                                hasCodes -> Icons.Outlined.WarningAmber
-                                confirmedNoFaults(state) -> Icons.Outlined.CheckCircle
-                                else -> Icons.Outlined.Info
-                            },
-                            contentDescription = null,
-                            tint = when {
-                                hasCodes -> c.amber
-                                confirmedNoFaults(state) -> c.emerald
-                                else -> c.textSecondary
-                            },
-                            modifier = Modifier.size(26.dp),
-                        )
-                        Column {
-                            Text(
-                                text = scannerTitle(state),
-                                color = c.textPrimary,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                text = scannerSubtitle(state),
-                                color = c.textSecondary,
-                                fontSize = 11.5.sp,
-                            )
-                        }
-                    }
-                }
-
-                // Action row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+            spacing = 12.dp,
+            first = { pane ->
+                Column(
+                    modifier = pane,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Button(
-                        onClick = onScanCodes,
-                        enabled = !state.isScanningDtcs,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = c.accent,
-                            contentColor = c.onAccent,
-                        ),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                        modifier = Modifier.weight(1.1f).height(38.dp),
-                    ) {
-                        Icon(Icons.Outlined.Search, null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(5.dp))
-                        Text(
-                            if (state.isScanningDtcs) "Lendo..." else "Ler Códigos",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                        )
-                    }
-
-                    OutlinedButton(
-                        onClick = onExportCsv,
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, c.border),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = c.surface,
-                            contentColor = c.textPrimary,
-                        ),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                        modifier = Modifier.weight(0.75f).height(38.dp),
-                    ) {
-                        Icon(Icons.Outlined.Description, null, modifier = Modifier.size(15.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("CSV", fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                    }
-
-                    OutlinedButton(
-                        onClick = onExportPdf,
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, c.border),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = c.surface,
-                            contentColor = c.textPrimary,
-                        ),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                        modifier = Modifier.weight(0.75f).height(38.dp),
-                    ) {
-                        Icon(Icons.Outlined.PictureAsPdf, null, modifier = Modifier.size(15.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("PDF", fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                    }
-
-                    OutlinedButton(
-                        onClick = onRequestClearCodes,
-                        enabled = hasCodes && !state.isScanningDtcs,
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, if (hasCodes) c.red else c.border),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (hasCodes) c.redSoft else c.surface,
-                            contentColor = if (hasCodes) c.red else c.textSecondary,
-                        ),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                        modifier = Modifier.weight(1.0f).height(38.dp),
-                    ) {
-                        Icon(Icons.Outlined.DeleteOutline, null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Limpar", fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                    }
-                }
-
-                // DTC list
-                LazyColumn(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(7.dp),
-                ) {
-                    items(state.dtcCodes, key = { it.code }) { dtc ->
-                        val accent = when (dtc.severity) {
-                            DtcSeverity.CRITICAL -> c.red
-                            DtcSeverity.WARNING -> c.amber
-                            DtcSeverity.INFO -> c.accent
-                        }
-                        val soft = when (dtc.severity) {
-                            DtcSeverity.CRITICAL -> c.redSoft
-                            DtcSeverity.WARNING -> c.amberSoft
-                            DtcSeverity.INFO -> c.accentSoft
-                        }
-                        CockpitCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            accentLeftColor = accent,
+                    CockpitCard(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 16.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            Icon(
+                                imageVector = when {
+                                    hasCodes -> Icons.Outlined.WarningAmber
+                                    confirmedNoFaults(state) -> Icons.Outlined.CheckCircle
+                                    else -> Icons.Outlined.Info
+                                },
+                                contentDescription = null,
+                                tint = when {
+                                    hasCodes -> c.amber
+                                    confirmedNoFaults(state) -> c.emerald
+                                    else -> c.textSecondary
+                                },
+                                modifier = Modifier.size(26.dp),
+                            )
+                            Column {
+                                Text(
+                                    text = scannerTitle(state),
+                                    color = c.textPrimary,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    text = scannerSubtitle(state),
+                                    color = c.textSecondary,
+                                    fontSize = 11.5.sp,
+                                )
+                            }
+                        }
+                    }
+
+                    // Action row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = onScanCodes,
+                            enabled = !state.isScanningDtcs,
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = c.accent,
+                                contentColor = c.onAccent,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.weight(1.1f).height(38.dp),
+                        ) {
+                            Icon(Icons.Outlined.Search, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text(
+                                if (state.isScanningDtcs) "Lendo..." else "Ler Códigos",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = onExportCsv,
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, c.border),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = c.surface,
+                                contentColor = c.textPrimary,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                            modifier = Modifier.weight(0.75f).height(38.dp),
+                        ) {
+                            Icon(Icons.Outlined.Description, null, modifier = Modifier.size(15.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("CSV", fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        }
+
+                        OutlinedButton(
+                            onClick = onExportPdf,
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, c.border),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = c.surface,
+                                contentColor = c.textPrimary,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                            modifier = Modifier.weight(0.75f).height(38.dp),
+                        ) {
+                            Icon(Icons.Outlined.PictureAsPdf, null, modifier = Modifier.size(15.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("PDF", fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        }
+
+                        OutlinedButton(
+                            onClick = onRequestClearCodes,
+                            enabled = hasCodes && !state.isScanningDtcs,
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, if (hasCodes) c.red else c.border),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (hasCodes) c.redSoft else c.surface,
+                                contentColor = if (hasCodes) c.red else c.textSecondary,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.weight(1.0f).height(38.dp),
+                        ) {
+                            Icon(Icons.Outlined.DeleteOutline, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Limpar", fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        }
+                    }
+
+                    // DTC list
+                    LazyColumn(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(7.dp),
+                    ) {
+                        items(state.dtcCodes, key = { it.code }) { dtc ->
+                            val accent = when (dtc.severity) {
+                                DtcSeverity.CRITICAL -> c.red
+                                DtcSeverity.WARNING -> c.amber
+                                DtcSeverity.INFO -> c.accent
+                            }
+                            val soft = when (dtc.severity) {
+                                DtcSeverity.CRITICAL -> c.redSoft
+                                DtcSeverity.WARNING -> c.amberSoft
+                                DtcSeverity.INFO -> c.accentSoft
+                            }
+                            CockpitCard(
+                                modifier = Modifier.fillMaxWidth(),
+                                accentLeftColor = accent,
                             ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 16.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Text(
+                                            text = dtc.code,
+                                            color = c.textPrimary,
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            style = TextStyle(fontFeatureSettings = "tnum"),
+                                        )
+                                        StatusBadge(
+                                            text = dtc.severity.label,
+                                            color = accent,
+                                            background = soft,
+                                        )
+                                    }
+                                    Text(
+                                        text = dtc.title,
+                                        color = c.textPrimary,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Text(
+                                        text = dtc.explanation,
+                                        color = c.textSecondary,
+                                        fontSize = 11.5.sp,
+                                        lineHeight = 15.sp,
+                                    )
+                                    if (dtc.freezeFrame.isNotEmpty()) {
+                                        Text(
+                                            text = "Ver dados do momento →",
+                                            color = c.accent,
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier
+                                                .padding(top = 1.dp)
+                                                .clickable { onOpenFreezeFrame(dtc) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        if (hasCodes || confirmedNoFaults(state)) item {
+                            CockpitCard(modifier = Modifier.fillMaxWidth()) {
                                 Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 7.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    Text(
-                                        text = dtc.code,
-                                        color = c.textPrimary,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        style = TextStyle(fontFeatureSettings = "tnum"),
+                                    Icon(
+                                        imageVector = Icons.Outlined.CheckCircle,
+                                        contentDescription = null,
+                                        tint = c.emerald,
+                                        modifier = Modifier.size(15.dp),
                                     )
-                                    StatusBadge(
-                                        text = dtc.severity.label,
-                                        color = accent,
-                                        background = soft,
-                                    )
-                                }
-                                Text(
-                                    text = dtc.title,
-                                    color = c.textPrimary,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                                Text(
-                                    text = dtc.explanation,
-                                    color = c.textSecondary,
-                                    fontSize = 11.5.sp,
-                                    lineHeight = 15.sp,
-                                )
-                                if (dtc.freezeFrame.isNotEmpty()) {
                                     Text(
-                                        text = "Ver dados do momento →",
-                                        color = c.accent,
+                                        text = if (hasCodes) "Nenhum outro código confirmado" else "Nenhuma falha ativa ou pendente",
+                                        color = c.textSecondary,
                                         fontSize = 11.5.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier
-                                            .padding(top = 1.dp)
-                                            .clickable { onOpenFreezeFrame(dtc) },
                                     )
                                 }
-                            }
-                        }
-                    }
-
-                    if (hasCodes || confirmedNoFaults(state)) item {
-                        CockpitCard(modifier = Modifier.fillMaxWidth()) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.CheckCircle,
-                                    contentDescription = null,
-                                    tint = c.emerald,
-                                    modifier = Modifier.size(15.dp),
-                                )
-                                Text(
-                                    text = if (hasCodes) "Nenhum outro código confirmado" else "Nenhuma falha ativa ou pendente",
-                                    color = c.textSecondary,
-                                    fontSize = 11.5.sp,
-                                )
                             }
                         }
                     }
                 }
-            }
-
-            // Right panel (~39%)
-            Column(
-                modifier = Modifier
-                    .weight(0.39f)
-                    .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CockpitCard(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
+            },
+            second = { pane ->
+                Column(
+                    modifier = pane,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Column(
+                    CockpitCard(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 14.dp, vertical = 9.dp),
-                        verticalArrangement = Arrangement.SpaceBetween,
+                            .weight(1f)
+                            .fillMaxWidth(),
                     ) {
-                        Text(
-                            text = "Monitores de Prontidão",
-                            color = c.textPrimary,
-                            fontSize = 13.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        state.readinessMonitors.forEach { monitor ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                            verticalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = "Monitores de Prontidão",
+                                color = c.textPrimary,
+                                fontSize = 13.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            state.readinessMonitors.forEach { monitor ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Text(monitor.name, color = c.textPrimary, fontSize = 12.sp)
+                                    StatusBadge(
+                                        text = if (monitor.ok) "✓ OK" else monitor.statusLabel,
+                                        color = when {
+                                            monitor.ok -> c.emerald
+                                            monitor.statusLabel == MONITOR_UNSUPPORTED -> c.textSecondary
+                                            else -> c.amber
+                                        },
+                                        background = when {
+                                            monitor.ok -> c.emeraldSoft
+                                            monitor.statusLabel == MONITOR_UNSUPPORTED -> c.surface
+                                            else -> c.amberSoft
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    CockpitCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text("Saúde Rápida", color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Text(monitor.name, color = c.textPrimary, fontSize = 12.sp)
-                                StatusBadge(
-                                    text = if (monitor.ok) "✓ OK" else monitor.statusLabel,
-                                    color = when {
-                                        monitor.ok -> c.emerald
-                                        monitor.statusLabel == MONITOR_UNSUPPORTED -> c.textSecondary
-                                        else -> c.amber
-                                    },
-                                    background = when {
-                                        monitor.ok -> c.emeraldSoft
-                                        monitor.statusLabel == MONITOR_UNSUPPORTED -> c.surface
-                                        else -> c.amberSoft
-                                    },
+                                MiniStatTile(
+                                    label = "Bateria partida",
+                                    value = if (state.startupBatteryV > 0f) "${formatDecimal(state.startupBatteryV)} V" else "--",
+                                    modifier = Modifier.weight(1f),
+                                )
+                                MiniStatTile(
+                                    label = "Temp. admissão",
+                                    value = "${state.intakeAirC} °C",
+                                    modifier = Modifier.weight(1f),
                                 )
                             }
                         }
                     }
                 }
-
-                CockpitCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text("Saúde Rápida", color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            MiniStatTile(
-                                label = "Bateria partida",
-                                value = if (state.startupBatteryV > 0f) "${formatDecimal(state.startupBatteryV)} V" else "--",
-                                modifier = Modifier.weight(1f),
-                            )
-                            MiniStatTile(
-                                label = "Temp. admissão",
-                                value = "${state.intakeAirC} °C",
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                }
-            }
-        }
+            },
+        )
     }
 }
 
@@ -1096,23 +1096,22 @@ fun TripScreen(
                 .padding(horizontal = 14.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            // Top 4 KPI cards
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
+            // Top 4 KPI cards, two by two when standing up
+            val distanceAndTime: @Composable (Modifier) -> Unit = { share ->
                 TripKpiCard(
                     label = "Distância",
                     value = formatDecimal(state.tripDistanceKm.toFloat()),
                     unit = "km",
-                    modifier = Modifier.weight(1f),
+                    modifier = share,
                 )
                 TripKpiCard(
                     label = "Tempo",
                     value = (state.tripDurationSec / 60).toString(),
                     unit = "min",
-                    modifier = Modifier.weight(1f),
+                    modifier = share,
                 )
+            }
+            val consumptionAndSpeed: @Composable (Modifier) -> Unit = { share ->
                 TripKpiCard(
                     label = "Consumo Médio",
                     value = formatDecimal(state.avgConsumptionKmL.toFloat()),
@@ -1120,173 +1119,178 @@ fun TripScreen(
                     badgeText = if (state.avgConsumptionKmL >= 11.5) "Bom" else "Médio",
                     badgeColor = if (state.avgConsumptionKmL >= 11.5) c.textSecondary else c.amber,
                     badgeBg = if (state.avgConsumptionKmL >= 11.5) c.accentSoft else c.amberSoft,
-                    modifier = Modifier.weight(1f),
+                    modifier = share,
                 )
                 TripKpiCard(
                     label = "Vel. Média / Máx",
                     value = "${state.avgSpeedKmh} / ${state.maxSpeedKmh}",
                     unit = "km/h",
-                    modifier = Modifier.weight(1f),
+                    modifier = share,
                 )
+            }
+            val cardRow = Modifier.fillMaxWidth()
+            val cardGap = Arrangement.spacedBy(10.dp)
+            if (LocalScreenFit.current.stacked) {
+                Row(cardRow, cardGap) { distanceAndTime(Modifier.weight(1f)) }
+                Row(cardRow, cardGap) { consumptionAndSpeed(Modifier.weight(1f)) }
+            } else {
+                Row(cardRow, cardGap) {
+                    distanceAndTime(Modifier.weight(1f))
+                    consumptionAndSpeed(Modifier.weight(1f))
+                }
             }
 
             // Bottom split row: Live dual chart + Alerts & History
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                CockpitCard(
-                    modifier = Modifier
-                        .weight(0.55f)
-                        .fillMaxHeight(),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = "Gráfico em Tempo Real",
-                                color = c.textPrimary,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                LegendChip("RPM", c.accent)
-                                LegendChip("Temp. (°C)", c.textSecondary)
-                            }
-                        }
-
-                        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                            DualTelemetryChart(
-                                points = state.chartPoints,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                            Column(
-                                modifier = Modifier
-                                    .align(Alignment.CenterStart)
-                                    .fillMaxHeight()
-                                    .padding(vertical = 4.dp),
-                                verticalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text("4k", color = c.textSecondary, fontSize = 9.5.sp)
-                                Text("3k", color = c.textSecondary, fontSize = 9.5.sp)
-                                Text("2k", color = c.textSecondary, fontSize = 9.5.sp)
-                                Text("1k", color = c.textSecondary, fontSize = 9.5.sp)
-                            }
-                            Column(
-                                modifier = Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .fillMaxHeight()
-                                    .padding(vertical = 4.dp),
-                                verticalArrangement = Arrangement.SpaceBetween,
-                                horizontalAlignment = Alignment.End,
-                            ) {
-                                Text("110°", color = c.textSecondary, fontSize = 9.5.sp)
-                                Text("90°", color = c.textSecondary, fontSize = 9.5.sp)
-                                Text("70°", color = c.textSecondary, fontSize = 9.5.sp)
-                                Text("50°", color = c.textSecondary, fontSize = 9.5.sp)
-                            }
-                        }
-
-                        Row(
+            TwoPanes(
+                firstShare = 0.55f,
+                stackedFirstShare = 0.62f,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                spacing = 10.dp,
+                first = { pane ->
+                    CockpitCard(modifier = pane) {
+                        Column(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 26.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                                .fillMaxSize()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            listOf("-10m", "-6m", "-2m", "Agora").forEach {
-                                Text(it, color = c.textSecondary, fontSize = 10.sp)
-                            }
-                        }
-                    }
-                }
-
-                CockpitCard(
-                    modifier = Modifier
-                        .weight(0.45f)
-                        .fillMaxHeight(),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            text = "Alertas & Histórico",
-                            color = c.textPrimary,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-
-                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            val coolantOk = state.maxCoolantSeenC < state.thresholds.maxCoolantC
-                            HistoryStatusRow(
-                                text = "Temperatura máx.: ${state.maxCoolantSeenC} °C (${if (coolantOk) "OK" else "Alerta"})",
-                                ok = coolantOk,
-                            )
-                            val batOk = state.minBatterySeenV >= state.thresholds.minBatteryV
-                            HistoryStatusRow(
-                                text = "Tensão mínima: ${formatDecimal(state.minBatterySeenV)} V (${if (batOk) "OK" else "Baixa"})",
-                                ok = batOk,
-                            )
-                        }
-
-                        val latest = state.recentSessions.firstOrNull()
-                        if (latest != null) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable(onClick = onExportCsv)
-                                    .padding(vertical = 4.dp),
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
-                                    text = "${latest.label} · ${formatDecimal(latest.distanceKm.toFloat())} km · ${formatDecimal(latest.avgConsumptionKmL.toFloat())} km/L",
-                                    color = c.textSecondary,
-                                    fontSize = 11.5.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f),
+                                    text = "Gráfico em Tempo Real",
+                                    color = c.textPrimary,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
                                 )
-                                Spacer(Modifier.width(6.dp))
-                                Icon(
-                                    imageVector = Icons.Outlined.Description,
-                                    contentDescription = "Exportar CSV",
-                                    tint = c.accent,
-                                    modifier = Modifier.size(16.dp),
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    LegendChip("RPM", c.accent)
+                                    LegendChip("Temp. (°C)", c.textSecondary)
+                                }
+                            }
+
+                            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                                DualTelemetryChart(
+                                    points = state.chartPoints,
+                                    modifier = Modifier.fillMaxSize(),
                                 )
+                                Column(
+                                    modifier = Modifier
+                                        .align(Alignment.CenterStart)
+                                        .fillMaxHeight()
+                                        .padding(vertical = 4.dp),
+                                    verticalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Text("4k", color = c.textSecondary, fontSize = 9.5.sp)
+                                    Text("3k", color = c.textSecondary, fontSize = 9.5.sp)
+                                    Text("2k", color = c.textSecondary, fontSize = 9.5.sp)
+                                    Text("1k", color = c.textSecondary, fontSize = 9.5.sp)
+                                }
+                                Column(
+                                    modifier = Modifier
+                                        .align(Alignment.CenterEnd)
+                                        .fillMaxHeight()
+                                        .padding(vertical = 4.dp),
+                                    verticalArrangement = Arrangement.SpaceBetween,
+                                    horizontalAlignment = Alignment.End,
+                                ) {
+                                    Text("110°", color = c.textSecondary, fontSize = 9.5.sp)
+                                    Text("90°", color = c.textSecondary, fontSize = 9.5.sp)
+                                    Text("70°", color = c.textSecondary, fontSize = 9.5.sp)
+                                    Text("50°", color = c.textSecondary, fontSize = 9.5.sp)
+                                }
+                            }
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 26.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                listOf("-10m", "-6m", "-2m", "Agora").forEach {
+                                    Text(it, color = c.textSecondary, fontSize = 10.sp)
+                                }
                             }
                         }
-
-                        OutlinedButton(
-                            onClick = onOpenAlerts,
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, c.border),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = c.surfaceElevated,
-                                contentColor = c.textPrimary,
-                            ),
-                            modifier = Modifier.fillMaxWidth().height(38.dp),
+                    }
+                },
+                second = { pane ->
+                    CockpitCard(modifier = pane) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Icon(Icons.Outlined.Settings, null, modifier = Modifier.size(15.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Configurar Alertas", fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+                            Text(
+                                text = "Alertas & Histórico",
+                                color = c.textPrimary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+
+                            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                val coolantOk = state.maxCoolantSeenC < state.thresholds.maxCoolantC
+                                HistoryStatusRow(
+                                    text = "Temperatura máx.: ${state.maxCoolantSeenC} °C (${if (coolantOk) "OK" else "Alerta"})",
+                                    ok = coolantOk,
+                                )
+                                val batOk = state.minBatterySeenV >= state.thresholds.minBatteryV
+                                HistoryStatusRow(
+                                    text = "Tensão mínima: ${formatDecimal(state.minBatterySeenV)} V (${if (batOk) "OK" else "Baixa"})",
+                                    ok = batOk,
+                                )
+                            }
+
+                            val latest = state.recentSessions.firstOrNull()
+                            if (latest != null) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .clickable(onClick = onExportCsv)
+                                        .padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Text(
+                                        text = "${latest.label} · ${formatDecimal(latest.distanceKm.toFloat())} km · ${formatDecimal(latest.avgConsumptionKmL.toFloat())} km/L",
+                                        color = c.textSecondary,
+                                        fontSize = 11.5.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Icon(
+                                        imageVector = Icons.Outlined.Description,
+                                        contentDescription = "Exportar CSV",
+                                        tint = c.accent,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+                            }
+
+                            OutlinedButton(
+                                onClick = onOpenAlerts,
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.dp, c.border),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = c.surfaceElevated,
+                                    contentColor = c.textPrimary,
+                                ),
+                                modifier = Modifier.fillMaxWidth().height(38.dp),
+                            ) {
+                                Icon(Icons.Outlined.Settings, null, modifier = Modifier.size(15.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Configurar Alertas", fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+                            }
                         }
                     }
-                }
-            }
+                },
+            )
         }
     }
 }
